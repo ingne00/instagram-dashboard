@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인스타그램 반응 대시보드</title>
+<style>
+  :root { --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#c2c2c2;
+          --up:#006c10; --down:#dc3c3d; --warn:#b57d00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+            --up:#53c556; --down:#eb6263; --warn:#e0a526; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--page); color:var(--ink);
+         font:15px/1.5 system-ui,"Segoe UI","Malgun Gothic",sans-serif; font-variant-numeric:tabular-nums; }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:17px; margin:28px 0 12px; }
+  .sub,.note { color:var(--ink2); margin:0; } .note { font-size:13px; margin-top:4px; }
+  .card { background:var(--surface); border-radius:12px; padding:16px; }
+  .tabs { display:flex; gap:4px; margin-top:16px; border-bottom:1px solid var(--axis); overflow-x:auto; }
+  .tabs button { border:0; background:none; color:var(--ink2); font:inherit; font-weight:600; font-size:15px;
+                 padding:10px 14px; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-1px; white-space:nowrap; }
+  .tabs button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--ink); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-top:16px; }
+  .tile { border-top:4px solid var(--c); cursor:pointer; }
+  .tile .name { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:600; }
+  .tile .big { font-size:30px; font-weight:700; margin:6px 0 0; }
+  .kv { display:flex; justify-content:space-between; font-size:13px; color:var(--ink2); margin-top:4px; }
+  .kv b { color:var(--ink); font-weight:600; }
+  .badge { font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; color:#fff; white-space:nowrap; }
+  .b-crit { background:var(--down); } .b-chk { background:var(--warn); } .b-grow { background:var(--up); } .b-wait { background:var(--axis); color:var(--ink); }
+  .r-PASS { color:var(--up); font-weight:700; } .r-FAIL { color:var(--down); } .r-NA { color:var(--ink2); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th,td { padding:6px 8px; text-align:right; border-bottom:1px solid var(--grid); white-space:nowrap; }
+  th:first-child,td:first-child,th.l,td.l { text-align:left; }
+  th { color:var(--ink2); font-weight:600; } td a { color:inherit; }
+  .scroll { overflow-x:auto; }
+  svg { display:block; width:100%; height:auto; }
+  svg text { fill:var(--ink2); font-size:12px; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; color:var(--ink2); font-size:13px; margin-bottom:6px; }
+  .legend span { display:flex; align-items:center; gap:6px; } .sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  .exp { border-left:4px solid var(--axis); margin-top:10px; } .exp h3 { margin:0 0 6px; font-size:15px; }
+  .exp dl { display:grid; grid-template-columns:90px 1fr; gap:2px 10px; margin:0; font-size:14px; } .exp dt { color:var(--ink2); }
+  .empty { color:var(--ink2); padding:20px 0; text-align:center; }
+  footer { color:var(--ink2); font-size:13px; margin-top:32px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>인스타그램 반응 대시보드</h1>
+    <p class="sub">계정 6개의 릴스를 게시 48시간 뒤에 재고, 정해 둔 기준으로 판정합니다. 기준: 재생 <span id="barP"></span>회 이상 그리고 좋아요율 <span id="barR"></span>% 이상.</p>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <div id="view"></div>
+  <footer id="foot"></footer>
+</main>
+<script>
+const FMT_COLOR = { template:"#9c9c9c", v4:"#257de0", v5:"#00b894", unicorn:"#f47230" };
+let A = [], N = {}, R = [];
+
+function parseCSV(t) {
+  const rows = []; let row = [], f = "", q = false;
+  t = t.replace(/^﻿/, "");
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n") { row.push(f.replace(/\r$/, "")); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f.replace(/\r$/, "")); rows.push(row); }
+  const h = rows.shift();
+  return rows.filter(r => r.length === h.length).map(r => Object.fromEntries(h.map((k, i) => [k, r[i]])));
+}
+function fmtOf(id) {
+  if (/^ep\d+/i.test(id)) return "unicorn";
+  if (/^(EL|GO|WR|DO)\d/.test(id)) return +id.slice(2) >= 3 ? "v5" : "v4";
+  return "template";
+}
+const num = v => (v === "" || v === "NA" || v == null) ? null : +v;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const fmtLabel = k => (N.formats.find(f => f.key === k) || {}).label || k;
+
+function stats(rows) {
+  const ok = rows.filter(r => num(r.plays) != null);
+  const plays = ok.reduce((s, r) => s + num(r.plays), 0), likes = ok.reduce((s, r) => s + (num(r.likes) || 0), 0);
+  return { n: rows.length, avg: ok.length ? Math.round(plays / ok.length) : null,
+           rate: plays ? Math.round(1000 * likes / plays) / 10 : null,
+           pass: rows.filter(r => r.result === "PASS").length };
+}
+
+function tabs(active) {
+  const items = [["all", "전체"], ...A.map(a => [a.id, a.name]), ["exp", "실험"]];
+  document.getElementById("tabs").innerHTML = items.map(([k, l]) =>
+    `<button role="tab" aria-selected="${k === active}" onclick="go('${k}')">${esc(l)}</button>`).join("");
+}
+
+function barChart(rows) {
+  if (!rows.length) return `<p class="empty">아직 48시간 측정이 없습니다.</p>`;
+  const W = 900, rowH = 26, left = 150, right = 70, H = rows.length * rowH + 30;
+  const max = Math.max(N.bar.plays * 1.2, ...rows.map(r => num(r.plays) || 0));
+  const x = v => left + (W - left - right) * v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="릴스별 48시간 재생">`;
+  [N.bar.partial_plays, N.bar.plays].forEach((v, i) => {
+    s += `<line x1="${x(v)}" x2="${x(v)}" y1="0" y2="${H - 20}" stroke="${i ? "var(--down)" : "var(--axis)"}" stroke-dasharray="4 3"/>`
+       + `<text x="${x(v) + 4}" y="${H - 6}">${v}${i ? " 기준" : " 부분"}</text>`;
+  });
+  rows.forEach((r, i) => {
+    const y = i * rowH + 4, p = num(r.plays) || 0, c = FMT_COLOR[fmtOf(r.id)];
+    s += `<text x="${left - 8}" y="${y + 15}" text-anchor="end">${esc(r.id)} · ${esc(r.posted.slice(5, 10))}</text>`
+       + `<rect x="${left}" y="${y}" width="${Math.max(2, x(p) - left)}" height="${rowH - 8}" rx="3" fill="${c}"><title>${esc(r.id)} 재생 ${p} · 좋아요 ${esc(r.likes)}</title></rect>`
+       + `<text x="${x(p) + 6}" y="${y + 15}">${p.toLocaleString()} · ♥${esc(r.likes)}</text>`;
+  });
+  return s + "</svg>";
+}
+function legend(keys) {
+  return `<div class="legend">${keys.map(k => `<span><i class="sw" style="background:${FMT_COLOR[k]}"></i>${esc(fmtLabel(k))}</span>`).join("")}</div>`;
+}
+function table(rows, withAcct) {
+  if (!rows.length) return "";
+  return `<div class="scroll"><table><thead><tr><th>릴스</th>${withAcct ? "<th class=l>계정</th>" : ""}<th class=l>형식</th><th>게시</th><th>측정 시점</th><th>재생</th><th>좋아요</th><th>좋아요율</th><th>판정</th><th>링크</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${esc(r.id)}</td>${withAcct ? `<td class=l>${esc((A.find(a => a.id === r.account) || {}).name || r.account)}</td>` : ""}<td class=l>${esc(fmtLabel(fmtOf(r.id)))}</td><td>${esc(r.posted.slice(5))}</td><td>${esc(r.age_h)}시간</td><td>${(num(r.plays) ?? "-").toLocaleString()}</td><td>${esc(r.likes)}</td><td>${r.like_rate === "" ? "-" : esc(r.like_rate) + "%"}</td><td class="r-${esc(r.result)}">${esc(r.result)}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">보기</a></td></tr>`).join("") +
+    `</tbody></table></div>`;
+}
+
+function viewAll() {
+  let h = `<div class="tiles">` + A.map(a => {
+    const rows = R.filter(r => r.account === a.id), n = N.accounts[a.id] || {};
+    const latest = rows.filter(r => fmtOf(r.id) !== "template"), st = stats(latest.length ? latest : rows);
+    return `<div class="card tile" style="--c:${a.color}" onclick="go('${a.id}')">
+      <div class="name"><span>${esc(a.name)} <span class="note">@${esc(a.id)}</span></span><span class="badge b-${esc(n.badge)}">${esc(n.status)}</span></div>
+      <p class="big">${st.avg == null ? "-" : st.avg.toLocaleString()}<span class="note"> 평균 재생 (${latest.length && a.id !== "0unicorrn0" ? "새 형식" : "전체"})</span></p>
+      <div class="kv"><span>좋아요율</span><b>${st.rate == null ? "-" : st.rate + "%"}</b></div>
+      <div class="kv"><span>측정한 릴스 / 기준 통과</span><b>${rows.length} / ${rows.filter(r => r.result === "PASS").length}</b></div>
+      <p class="note">${esc(n.next || "")}</p></div>`;
+  }).join("") + `</div>`;
+  const keys = ["template", "v4", "v5", "unicorn"];
+  h += `<h2>형식별 비교</h2><div class="card scroll"><table><thead><tr><th>계정</th>${keys.map(k => `<th>${esc(fmtLabel(k))}</th>`).join("")}</tr></thead><tbody>` +
+    A.filter(a => R.some(r => r.account === a.id)).map(a => `<tr><td>${esc(a.name)}</td>${keys.map(k => {
+      const st = stats(R.filter(r => r.account === a.id && fmtOf(r.id) === k));
+      return `<td>${st.n ? `${st.avg.toLocaleString()}회 · ${st.rate}% <span class="note">(${st.n}편)</span>` : "-"}</td>`; }).join("")}</tr>`).join("") +
+    `</tbody></table><p class="note">칸마다 48시간 평균 재생 · 좋아요율 (편수)</p></div>`;
+  h += `<h2>대표 메모</h2><div class="card">${esc(N.memo)}</div>`;
+  h += `<h2>최근 측정</h2><div class="card">${table([...R].sort((a, b) => b.measured.localeCompare(a.measured) || b.posted.localeCompare(a.posted)).slice(0, 12), true)}</div>`;
+  return h;
+}
+function viewAcct(id) {
+  const a = A.find(x => x.id === id), n = N.accounts[id] || {};
+  const rows = R.filter(r => r.account === id).sort((x, y) => x.posted.localeCompare(y.posted));
+  const keys = [...new Set(rows.map(r => fmtOf(r.id)))];
+  return `<h2>${esc(a.name)} <span class="note">@${esc(id)} · ${esc(a.lang)} · ${esc(a.topic)}</span></h2>
+    <div class="card"><div class="name" style="display:flex;gap:10px;align-items:center"><span class="badge b-${esc(n.badge)}">${esc(n.status)}</span><b>${esc(n.verdict)}</b></div>
+    <p class="note">다음: ${esc(n.next)}</p></div>
+    <h2>릴스별 48시간 재생</h2><div class="card">${legend(keys)}${barChart(rows)}</div>
+    <h2>측정 기록</h2><div class="card">${table(rows, false) || `<p class="empty">측정 기록이 없습니다.</p>`}</div>`;
+}
+function viewExp() {
+  return `<h2>실험</h2>` + N.experiments.map(e => `<div class="card exp"><h3>${esc(e.id)} · ${esc(e.title)}</h3><dl>
+    <dt>상태</dt><dd>${esc(e.status)}</dd><dt>기간</dt><dd>${esc(e.start)} → ${esc(e.check)}</dd>
+    <dt>성공 기준</dt><dd>${esc(e.success)}</dd>${e.kill ? `<dt>중단 기준</dt><dd>${esc(e.kill)}</dd>` : ""}
+    <dt>결과</dt><dd>${esc(e.result || "측정 전")}</dd></dl></div>`).join("") +
+    `<h2>형식 구분</h2><div class="card"><table><tbody>${N.formats.map(f => `<tr><td><i class="sw" style="background:${FMT_COLOR[f.key]}"></i> ${esc(f.label)}</td><td class=l>${esc(f.rule)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function go(k) {
+  location.hash = k; tabs(k);
+  document.getElementById("view").innerHTML = k === "exp" ? viewExp() : A.some(a => a.id === k) ? viewAcct(k) : viewAll();
+}
+Promise.all([fetch("data/accounts.json").then(r => r.json()), fetch("data/notes.json").then(r => r.json()),
+             fetch("data/metrics.csv").then(r => r.text()), fetch("data/updated.json").then(r => r.json()).catch(() => ({}))])
+  .then(([a, n, csv, u]) => {
+    A = a; N = n; R = parseCSV(csv);
+    document.getElementById("barP").textContent = N.bar.plays;
+    document.getElementById("barR").textContent = N.bar.like_rate;
+    document.getElementById("foot").textContent =
+      `데이터 갱신 ${u.at || "-"} · 판정 메모 ${N.updated} · 매일 15:00 48시간 지난 릴스를 자동 측정합니다 (읽기 전용).`;
+    go(location.hash.slice(1) || "all");
+  })
+  .catch(e => { document.getElementById("view").innerHTML = `<p class="empty">데이터를 읽지 못했습니다: ${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>
