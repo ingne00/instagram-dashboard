@@ -1,5 +1,5 @@
 ﻿# Copy the 48h reel metrics into the public dashboard and push it.
-# Called at the end of F:\Aside\insta_queue\metrics_48h.ps1 (daily 15:00) and safe to run by hand.
+# Called at the end of F:\Aside\insta_queue\metrics_48h.ps1 (daily 10:00) and safe to run by hand.
 $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $repo = 'F:\instagram-dashboard'
