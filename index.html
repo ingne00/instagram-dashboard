@@ -248,7 +248,7 @@ function viewPerf(sub) {
 function viewExp() {
   return `<h2>실험</h2>` + N.experiments.map(e => `<div class="card exp"><h3>${esc(e.id)} · ${esc(e.title)}</h3><dl>
     <dt>상태</dt><dd>${esc(e.status)}</dd><dt>기간</dt><dd>${esc(e.start)} → ${esc(e.check)}</dd>
-    <dt>성공 기준</dt><dd>${esc(e.success)}</dd>${e.kill ? `<dt>중단 기준</dt><dd>${esc(e.kill)}</dd>` : ""}
+    <dt>성공 기준</dt><dd>${esc(e.success)}</dd>${e.kill ? `<dt>약할 때 다음 시도</dt><dd>${esc(e.kill)}</dd>` : ""}
     <dt>결과</dt><dd>${esc(e.result || "측정 전")}</dd></dl></div>`).join("") +
     `<h2>형식 구분</h2><div class="card"><table><tbody>${N.formats.map(f => `<tr><td><i class="sw" style="background:${FMT_COLOR[f.key]}"></i> ${esc(f.label)}</td><td class=l>${esc(f.rule)}</td></tr>`).join("")}</tbody></table></div>`;
 }
