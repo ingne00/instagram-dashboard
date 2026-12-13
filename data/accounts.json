@@ -1,8 +1,51 @@
 [
- {"id": "0whiterabiit0", "name": "화이트래빗", "lang": "한국어", "topic": "소상공인 계산 도구 (니그스 스마트스토어)", "color": "#257de0"},
- {"id": "0elephannt0", "name": "코끼리", "lang": "English", "topic": "Korean phrase books for travelers", "color": "#f47230"},
- {"id": "0goaat0", "name": "염소", "lang": "English", "topic": "AI at Work e-books", "color": "#9b59b6"},
- {"id": "0dolphiin0", "name": "돌고래", "lang": "English", "topic": "Light novel: I Faked Being a God", "color": "#00a3c4"},
- {"id": "0goosse0", "name": "거위", "lang": "-", "topic": "그림책 (준비 중, 게시 없음)", "color": "#b57d00"},
- {"id": "0unicorrn0", "name": "유니콘", "lang": "English", "topic": "Painted Origins (기준 계정, 영상 탭 운영)", "color": "#00b894"}
+ {
+  "id": "0whiterabiit0",
+  "name": "화이트래빗",
+  "lang": "한국어",
+  "topic": "소상공인 계산 도구 (니그스 스마트스토어)",
+  "color": "#257de0"
+ },
+ {
+  "id": "0elephannt0",
+  "name": "코끼리",
+  "lang": "English",
+  "topic": "Korean phrase books for travelers",
+  "color": "#f47230"
+ },
+ {
+  "id": "0goaat0",
+  "name": "염소",
+  "lang": "English",
+  "topic": "AI at Work e-books",
+  "color": "#9b59b6"
+ },
+ {
+  "id": "0dolphiin0",
+  "name": "돌고래",
+  "lang": "English",
+  "topic": "Light novel: I Faked Being a God",
+  "color": "#00a3c4"
+ },
+ {
+  "id": "0goosse0",
+  "name": "거위",
+  "lang": "-",
+  "topic": "그림책 (준비 중, 게시 없음)",
+  "color": "#b57d00"
+ },
+ {
+  "id": "0unicorrn0",
+  "name": "유니콘",
+  "lang": "English",
+  "topic": "Painted Origins (기준 계정, 영상 탭 운영)",
+  "color": "#00b894"
+ },
+ {
+  "id": "0deerr0",
+  "name": "사슴",
+  "lang": "en",
+  "topic": "Toon Minute 영어 애니 쇼츠 (영상 탭 운영, 12/13 개설)",
+  "color": "#8a5a2b"
+ }
 ]
