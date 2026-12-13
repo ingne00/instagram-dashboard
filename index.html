@@ -166,19 +166,19 @@ function autoCell(key, id) {
 }
 function viewCheck() {
   const C = N.checklist, L = C.legend, ids = A.map(a => a.id);
-  const cell = (id, it) => { const [s, note] = it.auto ? autoCell(it.key, id) : (C.accounts[id][it.key] || ["unknown", ""]);
+  const cell = (id, it) => { const [s, note] = it.auto ? autoCell(it.key, id) : ((C.accounts[id] || {})[it.key] || ["unknown", ""]);
     return `<span class="cell c-${esc(s)}" title="${esc(note)}">${esc(L[s].split(" ")[0])}</span>`; };
   let h = `<h2>계정 점검표 <span class="note">칸에 마우스를 올리면 이유가 보입니다</span></h2>
     <div class="legend">${Object.values(L).map(v => `<span>${esc(v)}</span>`).join("")}</div>
     <div class="card scroll"><table class="chk"><thead><tr><th>점검 항목</th>${ids.map(id => `<th>${esc(acctName(id))}</th>`).join("")}</tr></thead><tbody>` +
     C.items.map(it => `<tr><td>${esc(it.label)}${it.auto ? ' <span class="note">(자동)</span>' : ""}</td>${ids.map(id => `<td>${cell(id, it)}</td>`).join("")}</tr>`).join("") +
     `</tbody><tfoot><tr><td><b>준비율</b></td>${ids.map(id => {
-      const v = C.items.map(it => it.auto ? autoCell(it.key, id)[0] : (C.accounts[id][it.key] || ["unknown"])[0]).filter(s => s !== "na");
+      const v = C.items.map(it => it.auto ? autoCell(it.key, id)[0] : ((C.accounts[id] || {})[it.key] || ["unknown"])[0]).filter(s => s !== "na");
       const p = v.filter(s => s === "pass").length, m = v.filter(s => s === "minor" || s === "doing").length;
       return `<td>${v.length >= C.items.length / 2 ? Math.round(100 * p / v.length) + "%" : "대기"}<div class="bar"><i style="width:${100 * p / (v.length || 1)}%;background:var(--up)"></i><i style="width:${100 * m / (v.length || 1)}%;background:var(--warn)"></i></div></td>`;
     }).join("")}</tr></tfoot></table></div>`;
   h += `<h2>계정별 고칠 것 <span class="note">유니콘은 영상 탭 관리라 제외</span></h2><div class="card"><table><tbody>` + ids.filter(id => id !== "0unicorrn0").map(id => {
-    const items = C.items.map(it => [it, it.auto ? autoCell(it.key, id) : (C.accounts[id][it.key] || ["unknown", ""])]).filter(([, [s]]) => ["fix", "todo", "unknown", "minor"].includes(s));
+    const items = C.items.map(it => [it, it.auto ? autoCell(it.key, id) : ((C.accounts[id] || {})[it.key] || ["unknown", ""])]).filter(([, [s]]) => ["fix", "todo", "unknown", "minor"].includes(s));
     return items.length ? `<tr><td><b>${esc(acctName(id))}</b></td><td class=l>${items.map(([it, [s, n]]) => `<span class="cell c-${esc(s)}">${esc(it.label)}${n ? ": " + esc(n) : ""}</span>`).join(" ")}</td></tr>` : "";
   }).join("") + `</tbody></table></div>`;
   return h;
