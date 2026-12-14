@@ -215,7 +215,7 @@ function barChart(rows) {
 }
 function table(rows, withAcct) {
   return `<div class="scroll"><table><thead><tr><th>릴스</th>${withAcct ? "<th class=l>계정</th>" : ""}<th class=l>형식</th><th>게시</th><th>측정 시점</th><th>재생</th><th>좋아요</th><th>좋아요율</th><th>판정</th><th>링크</th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td>${esc(r.id)}</td>${withAcct ? `<td class=l>${esc(acctName(r.account))}</td>` : ""}<td class=l>${esc(fmtLabel(fmtOf(r.id)))}</td><td>${esc(r.posted.slice(5))}</td><td>${esc(r.age_h)}시간</td><td>${(num(r.plays) ?? "-").toLocaleString()}</td><td>${esc(r.likes)}</td><td>${r.like_rate === "" ? "-" : esc(r.like_rate) + "%"}</td><td class="r-${esc(r.result)}">${esc(r.result)}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">보기</a></td></tr>`).join("") + `</tbody></table></div>`;
+    rows.map(r => `<tr><td>${esc(r.id)}</td>${withAcct ? `<td class=l>${esc(acctName(r.account))}</td>` : ""}<td class=l>${esc(fmtLabel(fmtOf(r.id)))}</td><td>${esc(r.posted.slice(5))}</td><td>${esc(r.age_h)}시간</td><td>${(num(r.plays) ?? "-").toLocaleString()}</td><td>${esc(r.likes)}</td><td>${r.like_rate === "" ? "-" : esc(r.like_rate) + "%"}</td><td class="r-${esc(r.result)}">${esc(({PASS:"통과",FAIL:"기준 미달(반응 자료)"})[r.result] || r.result)}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">보기</a></td></tr>`).join("") + `</tbody></table></div>`;
 }
 function viewPerf(sub) {
   const pills = `<div class="pills">${[["all", "전체"], ...A.map(a => [a.id, a.name])].map(([k, l]) => `<button aria-selected="${k === sub}" onclick="go('perf','${k}')">${esc(l)}</button>`).join("")}</div>`;
