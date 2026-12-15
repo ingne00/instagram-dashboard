@@ -334,8 +334,8 @@
      "이름 변경 사용자 결정 대기"
     ],
     "link": [
-     "minor",
-     "12/16 확인: 링크 2개(日本語 amazon.co.jp 첫째, English amazon.com/dp/B0HRRGLB7T 둘째). 웹은 수정 불가 → 앱에서 미국 링크를 첫째로(사용자 작업)"
+     "pass",
+     "12/16 사용자 변경·확인: English(amazon.com/dp/B0HRRGLB7T) 첫째, 日本語(co.jp) 둘째"
     ],
     "pinned": [
      "todo",
