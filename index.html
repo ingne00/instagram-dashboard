@@ -68,7 +68,8 @@
   .kv { display:flex; justify-content:space-between; font-size:13px; color:var(--ink2); margin-top:4px; } .kv b { color:var(--ink); }
   .badge { font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; color:#fff; white-space:nowrap; }
   .b-crit { background:var(--down); } .b-chk { background:var(--warn); } .b-grow { background:var(--up); } .b-wait { background:var(--axis); color:var(--ink); }
-  .r-PASS { color:var(--up); font-weight:700; } .r-FAIL { color:var(--down); }
+  .r-PASS { color:var(--up); font-weight:700; } .r-FAIL { color:var(--down); } .r-MEASURING { color:var(--info); }
+  .card.done { opacity:.8; border-left:4px solid var(--up); } .stt { font-size:12px; font-weight:700; border-radius:999px; padding:1px 8px; margin-left:6px; background:#eee; } .stt.doing { background:#dbeafe; } .stt.open { background:#fde2e1; } .stt.done { background:#d1fae5; }
   svg { display:block; width:100%; height:auto; } svg text { fill:var(--ink2); font-size:12px; }
   .legend { display:flex; gap:14px; flex-wrap:wrap; color:var(--ink2); font-size:13px; margin-bottom:6px; }
   .legend span { display:flex; align-items:center; gap:6px; } .sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
@@ -88,7 +89,7 @@
   <footer id="foot"></footer>
 </main>
 <script>
-const FMT_COLOR = { template:"#9c9c9c", v4:"#257de0", v5:"#00b894", unicorn:"#f47230" };
+const FMT_COLOR = { template:"#9c9c9c", v4:"#257de0", v5:"#00b894", unicorn:"#f47230", toon:"#c0392b" };
 const VIEWS = [["ops","운영판"],["check","점검표"],["plan","일정"],["perf","성과"],["exp","실험"]];
 const MAIN4 = ["0whiterabiit0","0elephannt0","0goaat0","0dolphiin0"];
 let A = [], N = {}, R = [];
@@ -108,6 +109,7 @@ function parseCSV(t) {
 }
 function fmtOf(id) {
   if (/^ep\d+/i.test(id)) return "unicorn";
+  if (/^TM\d/.test(id)) return "toon";
   if (/^(EL|GO|WR|DO)\d/.test(id)) return +id.slice(2) >= 3 ? "v5" : "v4";
   return "template";
 }
@@ -127,13 +129,13 @@ function kpis() {
   const main = R.filter(r => MAIN4.includes(r.account)), fresh = main.filter(r => fmtOf(r.id) !== "template");
   const s = stats(fresh), uni = stats(R.filter(r => r.account === "0unicorrn0"));
   const fol = MAIN4.reduce((t, id) => t + (N.followers.values[id] || 0), 0);
-  const userTodo = N.schedule.filter(e => e.status === "todo" && /사용자/.test(e.owner)).length + N.problems.filter(p => p.owner === "사용자").length;
+  const userTodo = N.schedule.filter(e => e.status === "todo" && /사용자/.test(e.owner)).length + N.problems.filter(p => p.owner === "사용자" && p.state !== "done").length;
   const k = [
     [main.filter(r => r.result === "PASS").length + "편", "기준 통과 릴스 (4계정)", main.some(r => r.result === "PASS") ? "good" : "bad"],
     [s.avg == null ? "-" : s.avg + "회", `새 형식 평균 재생 (유니콘 ${uni.avg ?? "-"}회)`, s.avg >= N.bar.plays ? "good" : "warn"],
     [s.rate == null ? "-" : s.rate + "%", `새 형식 좋아요율 (유니콘 ${uni.rate ?? "-"}%)`, s.rate >= N.bar.like_rate ? "good" : "bad"],
     [fol + "명", `팔로워 합계 4계정 (${N.followers.date.slice(5)})`, fol >= 100 ? "good" : "bad"],
-    [N.problems.filter(p => p.sev === "critical").length + "건", "심각한 문제", N.problems.some(p => p.sev === "critical") ? "bad" : "good"],
+    [N.problems.filter(p => p.sev === "critical" && p.state !== "done").length + "건", "심각한 문제 (해결 전)", N.problems.some(p => p.sev === "critical" && p.state !== "done") ? "bad" : "good"],
     [userTodo + "건", "사용자 결정·작업 대기", userTodo ? "warn" : "good"]
   ];
   document.getElementById("kpis").innerHTML = k.map(([v, l, c]) => `<div class="card kpi ${c}"><div class="l">${esc(l)}</div><p class="v">${esc(v)}</p></div>`).join("");
@@ -143,9 +145,13 @@ function viewOps() {
   let h = `<h2>지금 상태</h2><div class="status">${N.status.map(s => `<div class="st ${esc(s.s)}">${esc(s.t)}</div>`).join("")}</div>`;
   h += `<h2>운영 방향 <span class="note">북극성: ${esc(N.northStar)}</span></h2><div class="cols3">${N.direction.map(d => `<div class="card dir"><h3>${esc(d.t)}</h3><p>${esc(d.why)}</p></div>`).join("")}</div>`;
   const order = { critical: 0, warn: 1, info: 2 }, sevL = { critical: "심각", warn: "주의", info: "참고" };
-  h += `<h2>고칠 문제 (${N.problems.length})</h2><div class="prob">${[...N.problems].sort((a, b) => order[a.sev] - order[b.sev]).map(p => `
-    <div class="card ${esc(p.sev)}"><h3><span class="sev ${esc(p.sev)}">${sevL[p.sev]}</span>${esc(p.title)}</h3><dl>
-    <dt>원인</dt><dd>${esc(p.cause)}</dd><dt>조치</dt><dd>${esc(p.action)}</dd><dt>담당</dt><dd>${esc(p.owner)} · ${esc(p.since.slice(5))}부터</dd></dl></div>`).join("")}</div>`;
+  const stL = { open: "남음", doing: "진행 중", done: "완료" };
+  const openP = N.problems.filter(p => p.state !== "done"), doneP = N.problems.filter(p => p.state === "done");
+  h += `<h2>고칠 문제 (${openP.length}) <span class="note">완료된 문제는 아래 '해결됨'으로 옮깁니다</span></h2><div class="prob">${[...openP].sort((a, b) => order[a.sev] - order[b.sev]).map(p => `
+    <div class="card ${esc(p.sev)}"><h3><span class="sev ${esc(p.sev)}">${sevL[p.sev]}</span>${esc(p.title)}<span class="stt ${esc(p.state || "open")}">${stL[p.state || "open"]}</span></h3><dl>
+    <dt>원인</dt><dd>${esc(p.cause)}</dd><dt>조치</dt><dd>${esc(p.action)}</dd>${p.review ? `<dt>검수</dt><dd>${esc(p.review)}</dd>` : ""}${p.progress ? `<dt>현재</dt><dd>${esc(p.progress)}</dd>` : ""}<dt>담당</dt><dd>${esc(p.owner)} · ${esc(p.since.slice(5))}부터</dd></dl></div>`).join("")}</div>`;
+  if (doneP.length) h += `<h2>해결됨 (${doneP.length})</h2><div class="prob">${doneP.map(p => `
+    <div class="card done"><h3>${esc(p.title)}<span class="stt done">완료 ${esc((p.doneDate || "").slice(5))}</span></h3><dl><dt>증거</dt><dd>${esc(p.evidence)}</dd></dl></div>`).join("")}</div>`;
   const next = N.schedule.filter(e => e.status === "doing" || e.status === "todo").slice(0, 5);
   h += `<h2>다음 할 일</h2><div class="card"><table><tbody>${next.map(e => `<tr><td>${esc(e.date.slice(5))}</td><td class=l>${esc(e.task)}</td><td class=l>${esc(e.owner)}</td><td>${e.status === "doing" ? "🔄 진행 중" : "⬜ 예정"}</td></tr>`).join("")}</tbody></table></div>`;
   h += `<h2>결정 기록</h2><div class="card"><table><tbody>${[...N.decisions].reverse().map(d => `<tr><td>${esc(d.d.slice(5))}</td><td class=l><b>${esc(d.t)}</b></td><td class="l note">${esc(d.why)}</td></tr>`).join("")}</tbody></table></div>`;
@@ -155,9 +161,9 @@ function viewOps() {
 
 function autoCell(key, id) {
   if (id === "0goosse0") return ["na", "게시 전"];
-  const rows = R.filter(r => r.account === id);
+  const all = R.filter(r => r.account === id), rows = all.filter(r => r.result !== "MEASURING");
   if (key === "result") {
-    if (!rows.length) return ["todo", "측정 없음"];
+    if (!rows.length) return all.length ? ["doing", `${all.length}편 48시간 전`] : ["todo", "측정 없음"];
     const p = rows.filter(r => r.result === "PASS").length, best = Math.max(...rows.map(r => num(r.plays) || 0));
     return p ? ["pass", `${p}/${rows.length}편 통과`] : best >= N.bar.partial_plays ? ["minor", `0/${rows.length}편, 최고 ${best}회`] : ["fix", `0/${rows.length}편, 최고 ${best}회`];
   }
@@ -215,7 +221,7 @@ function barChart(rows) {
 }
 function table(rows, withAcct) {
   return `<div class="scroll"><table><thead><tr><th>릴스</th>${withAcct ? "<th class=l>계정</th>" : ""}<th class=l>형식</th><th>게시</th><th>측정 시점</th><th>재생</th><th>좋아요</th><th>좋아요율</th><th>판정</th><th>링크</th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td>${esc(r.id)}</td>${withAcct ? `<td class=l>${esc(acctName(r.account))}</td>` : ""}<td class=l>${esc(fmtLabel(fmtOf(r.id)))}</td><td>${esc(r.posted.slice(5))}</td><td>${esc(r.age_h)}시간</td><td>${(num(r.plays) ?? "-").toLocaleString()}</td><td>${esc(r.likes)}</td><td>${r.like_rate === "" ? "-" : esc(r.like_rate) + "%"}</td><td class="r-${esc(r.result)}">${esc(({PASS:"통과",FAIL:"기준 미달(반응 자료)"})[r.result] || r.result)}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">보기</a></td></tr>`).join("") + `</tbody></table></div>`;
+    rows.map(r => `<tr><td>${esc(r.id)}</td>${withAcct ? `<td class=l>${esc(acctName(r.account))}</td>` : ""}<td class=l>${esc(fmtLabel(fmtOf(r.id)))}</td><td>${esc(r.posted.slice(5))}</td><td>${esc(r.age_h)}시간</td><td>${(num(r.plays) ?? "-").toLocaleString()}</td><td>${esc(r.likes)}</td><td>${r.like_rate === "" ? "-" : esc(r.like_rate) + "%"}</td><td class="r-${esc(r.result)}">${esc(({PASS:"통과",FAIL:"기준 미달(반응 자료)",MEASURING:"48시간 전(영상 탭 수집)"})[r.result] || r.result)}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">보기</a></td></tr>`).join("") + `</tbody></table></div>`;
 }
 function viewPerf(sub) {
   const pills = `<div class="pills">${[["all", "전체"], ...A.map(a => [a.id, a.name])].map(([k, l]) => `<button aria-selected="${k === sub}" onclick="go('perf','${k}')">${esc(l)}</button>`).join("")}</div>`;
@@ -259,9 +265,9 @@ function go(v, sub) {
   document.getElementById("view").innerHTML = v === "check" ? viewCheck() : v === "plan" ? viewPlan() : v === "perf" ? viewPerf(sub) : v === "exp" ? viewExp() : viewOps();
 }
 Promise.all([fetch("data/accounts.json").then(r => r.json()), fetch("data/notes.json").then(r => r.json()),
-             fetch("data/metrics.csv").then(r => r.text()), fetch("data/updated.json").then(r => r.json()).catch(() => ({}))])
-  .then(([a, n, csv, u]) => {
-    A = a; N = n; R = parseCSV(csv);
+             fetch("data/metrics.csv").then(r => r.text()), fetch("data/deer.csv").then(r => r.ok ? r.text() : "").catch(() => ""), fetch("data/updated.json").then(r => r.json()).catch(() => ({}))])
+  .then(([a, n, csv, deer, u]) => {
+    A = a; N = n; R = parseCSV(csv).concat(deer ? parseCSV(deer) : []);
     document.getElementById("barP").textContent = N.bar.plays;
     document.getElementById("barR").textContent = N.bar.like_rate;
     document.getElementById("foot").textContent = `측정 데이터 갱신 ${u.at || "-"} · 운영판 갱신 ${N.updated} · 매일 10:00 48시간 지난 릴스를 자동 측정합니다 (읽기 전용).`;

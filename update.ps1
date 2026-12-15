@@ -7,8 +7,9 @@ $log = "$repo\update_log.txt"
 function Write-Log($m) { Add-Content -Encoding utf8 -Path $log -Value ("[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm'), $m) }
 
 Copy-Item -Force 'F:\Aside\insta_queue\metrics.csv' "$repo\data\metrics.csv"
+python "$repo\sync_deer.py" | Out-Null   # 0deerr0 numbers from the 영상 tab's 09:00 collection
 Set-Location $repo
-git add data/metrics.csv data/notes.json data/accounts.json index.html 2>$null
+git add data/metrics.csv data/deer.csv data/notes.json data/accounts.json index.html 2>$null
 $changed = git diff --cached --name-only
 if (-not $changed) { Write-Log 'no change'; exit }
 $now = Get-Date -Format 'yyyy-MM-dd HH:mm'
