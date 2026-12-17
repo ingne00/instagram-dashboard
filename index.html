@@ -119,6 +119,12 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&l
 const fmtLabel = k => (N.formats.find(f => f.key === k) || {}).label || k;
 const acctName = id => (A.find(a => a.id === id) || {}).name || id;
 const today = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); };
+// One row per reel (the last measurement), and the bar is checked on the unrounded rate.
+function latest(rows) {
+  const m = new Map();
+  rows.forEach(r => m.set(r.url || r.id, r));
+  return [...m.values()].map(r => num(r.plays) == null || num(r.likes) == null ? r : { ...r, like_rate: String(Math.round(1e4 * num(r.likes) / (num(r.plays) || 1)) / 100), result: num(r.plays) >= N.bar.plays && 100 * num(r.likes) / num(r.plays) >= N.bar.like_rate ? "PASS" : "FAIL" });
+}
 function stats(rows) {
   const ok = rows.filter(r => num(r.plays) != null);
   const plays = ok.reduce((s, r) => s + num(r.plays), 0), likes = ok.reduce((s, r) => s + (num(r.likes) || 0), 0);
@@ -133,7 +139,7 @@ function kpis() {
   const folAll = A.reduce((t, a) => t + (N.followers.values[a.id] || 0), 0), main4 = MAIN4.map(acctName).join("·");
   const userTodo = N.schedule.filter(e => e.status === "todo" && /사용자/.test(e.owner)).length + N.problems.filter(p => p.owner === "사용자" && p.state !== "done").length;
   const k = [
-    [main.filter(r => r.result === "PASS").length + "편", `기준 통과 릴스 (${main4})`, main.some(r => r.result === "PASS") ? "good" : "bad"],
+    [main.filter(r => r.result === "PASS").length + "편", `기준 통과 릴스: 재생 ${N.bar.plays}회 이상이면서 좋아요율 ${N.bar.like_rate.toFixed(1)}% 이상, 반올림 없음 (${main4})`, main.some(r => r.result === "PASS") ? "good" : "bad"],
     [s.avg == null ? "-" : s.avg + "회", `새 형식 평균 재생 (유니콘 ${uni.avg ?? "-"}회)`, s.avg >= N.bar.plays ? "good" : "warn"],
     [s.rate == null ? "-" : s.rate + "%", `새 형식 좋아요율 (유니콘 ${uni.rate ?? "-"}%)`, s.rate >= N.bar.like_rate ? "good" : "bad"],
     [folAll + "명", `팔로워: 전체 ${A.length}개 계정 합계 (${N.followers.date.slice(5)} 기준). 이 중 ${main4} ${fol}명`, folAll >= 100 ? "good" : "bad"],
@@ -154,7 +160,7 @@ function viewOps() {
     <dt>원인</dt><dd>${esc(p.cause)}</dd><dt>조치</dt><dd>${esc(p.action)}</dd>${p.review ? `<dt>검수</dt><dd>${esc(p.review)}</dd>` : ""}${p.progress ? `<dt>현재</dt><dd>${esc(p.progress)}</dd>` : ""}<dt>담당</dt><dd>${esc(p.owner)} · ${esc(p.since.slice(5))}부터</dd></dl></div>`).join("")}</div>`;
   if (doneP.length) h += `<h2>해결됨 (${doneP.length})</h2><div class="prob">${doneP.map(p => `
     <div class="card done"><h3>${esc(p.title)}<span class="stt done">완료 ${esc((p.doneDate || "").slice(5))}</span></h3><dl><dt>증거</dt><dd>${esc(p.evidence)}</dd></dl></div>`).join("")}</div>`;
-  const next = N.schedule.filter(e => e.status === "doing" || e.status === "todo").slice(0, 5);
+  const next = N.schedule.filter(e => e.status === "doing" || e.status === "todo").sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 10);
   h += `<h2>다음 할 일</h2><div class="card"><table><tbody>${next.map(e => `<tr><td>${esc(e.date.slice(5))}</td><td class=l>${esc(e.task)}</td><td class=l>${esc(e.owner)}</td><td>${e.status === "doing" ? "🔄 진행 중" : "⬜ 예정"}</td></tr>`).join("")}</tbody></table></div>`;
   h += `<h2>결정 기록</h2><div class="card"><table><tbody>${[...N.decisions].reverse().map(d => `<tr><td>${esc(d.d.slice(5))}</td><td class=l><b>${esc(d.t)}</b></td><td class="l note">${esc(d.why)}</td></tr>`).join("")}</tbody></table></div>`;
   h += `<h2>대표 메모</h2><div class="card">${esc(N.memo)}</div>`;
@@ -268,7 +274,7 @@ function go(v, sub) {
 Promise.all([fetch("data/accounts.json").then(r => r.json()), fetch("data/notes.json").then(r => r.json()),
              fetch("data/metrics.csv").then(r => r.text()), fetch("data/deer.csv").then(r => r.ok ? r.text() : "").catch(() => ""), fetch("data/updated.json").then(r => r.json()).catch(() => ({}))])
   .then(([a, n, csv, deer, u]) => {
-    A = a; N = n; R = parseCSV(csv).concat(deer ? parseCSV(deer) : []);
+    A = a; N = n; R = latest(parseCSV(csv).concat(deer ? parseCSV(deer) : []));
     const ext = A.filter(a => a.id === "0deerr0").length;
     document.getElementById("acctN").textContent = `전체 ${A.length}개 계정 운영판 (직접 측정 ${A.length - ext}개, 사슴은 영상 탭 수집값 사용). `;
     document.getElementById("barP").textContent = N.bar.plays;
