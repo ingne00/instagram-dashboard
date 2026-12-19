@@ -17,6 +17,9 @@
   h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:17px; margin:26px 0 10px; }
   .sub,.note { color:var(--ink2); margin:0; } .note { font-size:13px; }
   .card { background:var(--surface); border-radius:12px; padding:16px; }
+  .money { border-left:5px solid var(--down); margin-top:14px; } .money h2 { margin:0 0 8px; }
+  .money table { width:100%; border-collapse:collapse; } .money td,.money th { padding:5px 6px; border-bottom:1px solid var(--grid); text-align:left; vertical-align:top; font-size:14px; }
+  .money .st-done { color:var(--up); font-weight:700; } .money .st-doing { color:var(--info); font-weight:700; } .money .st-ask { color:var(--warn); font-weight:700; }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:16px; }
   .kpi .v { font-size:28px; font-weight:800; margin:2px 0 0; } .kpi .l { color:var(--ink2); font-size:13px; }
   .kpi.bad .v { color:var(--down); } .kpi.good .v { color:var(--up); } .kpi.warn .v { color:var(--warn); }
@@ -83,6 +86,7 @@
 <main>
   <h1>인스타그램 운영 대시보드</h1>
   <p class="sub"><span id="acctN"></span> 릴스는 게시 48시간 뒤 읽기 전용으로 재고, 재생 <b id="barP"></b>회 이상 그리고 좋아요율 <b id="barR"></b>% 이상이면 통과로 봅니다.</p>
+  <div id="money"></div>
   <div class="kpis" id="kpis"></div>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <div id="view"></div>
@@ -147,6 +151,18 @@ function kpis() {
     [userTodo + "건", "사용자 결정·작업 대기", userTodo ? "warn" : "good"]
   ];
   document.getElementById("kpis").innerHTML = k.map(([v, l, c]) => `<div class="card kpi ${c}"><div class="l">${esc(l)}</div><p class="v">${esc(v)}</p></div>`).join("");
+}
+
+// 12/19 zero-base reset: money comes first, on every tab.
+function moneyTop() {
+  const M = N.reset; if (!M) return "";
+  const stL = { done: "완료", doing: "실행 중", ask: "승인 요청", todo: "예정" };
+  let h = `<div class="card money"><h2>이번 주 수익화 액션 <span class="note">갱신 ${esc(M.updated)} · 판단 기준: 이번 주 팔로워·도달·판매 연결을 실제로 움직이는가</span></h2>`;
+  h += `<table><thead><tr><th>#</th><th>남긴 일</th><th>숫자 목표</th><th>실행 시각</th><th>상태 · 결과</th></tr></thead><tbody>${M.keep.map((k, i) => `<tr><td>${i + 1}</td><td><b>${esc(k.t)}</b></td><td>${esc(k.goal)}</td><td>${esc(k.when)}</td><td><span class="st-${esc(k.status)}">${esc(stL[k.status] || k.status)}</span> ${esc(k.result)}</td></tr>`).join("")}</tbody></table>`;
+  h += `<h2 style="margin-top:14px">판매 연결 숫자 <span class="note">${esc(M.funnel.at)} 실측 · ${esc(M.funnel.src)}</span></h2><table><thead><tr><th>계정</th><th>팔로워</th><th>도달(30일)</th><th>프로필 방문</th><th>링크 탭</th><th>판매처 유입</th><th>판매</th></tr></thead><tbody>${M.funnel.rows.map(r => `<tr><td>${esc(acctName(r.id))}</td><td>${esc(r.followers)}</td><td>${esc(r.reached)}</td><td>${esc(r.visits)}</td><td>${esc(r.taps)}</td><td>${esc(r.store)}</td><td>${esc(r.sales)}</td></tr>`).join("")}</tbody></table>`;
+  h += `<h2 style="margin-top:14px">대표 판단 (왜 아무것도 바뀌지 않았나)</h2><p>${esc(M.judgment)}</p><ol>${M.causes.map(c => `<li><b>${esc(c.t)}</b> — ${esc(c.evidence)}</li>`).join("")}</ol>`;
+  h += `<details><summary>멈춘 일 ${M.stopped.length}건 (사유)</summary><ul>${M.stopped.map(x => `<li>${esc(x.t)} — ${esc(x.why)}</li>`).join("")}</ul></details></div>`;
+  return h;
 }
 
 function viewOps() {
@@ -280,6 +296,7 @@ Promise.all([fetch("data/accounts.json").then(r => r.json()), fetch("data/notes.
     document.getElementById("barP").textContent = N.bar.plays;
     document.getElementById("barR").textContent = N.bar.like_rate;
     document.getElementById("foot").textContent = `측정 데이터 갱신 ${u.at || "-"} · 운영판 갱신 ${N.updated} · 매일 10:00 48시간 지난 릴스를 자동 측정합니다 (읽기 전용).`;
+    document.getElementById("money").innerHTML = moneyTop();
     kpis();
     const [v, s] = location.hash.slice(1).split("/"); go(v || "ops", s);
   })
