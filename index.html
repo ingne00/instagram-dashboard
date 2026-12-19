@@ -159,6 +159,8 @@ function moneyTop() {
   const stL = { done: "완료", doing: "실행 중", ask: "승인 요청", todo: "예정" };
   let h = `<div class="card money"><h2>이번 주 수익화 액션 <span class="note">갱신 ${esc(M.updated)} · 판단 기준: 이번 주 팔로워·도달·판매 연결을 실제로 움직이는가</span></h2>`;
   h += `<table><thead><tr><th>#</th><th>남긴 일</th><th>숫자 목표</th><th>실행 시각</th><th>상태 · 결과</th></tr></thead><tbody>${M.keep.map((k, i) => `<tr><td>${i + 1}</td><td><b>${esc(k.t)}</b></td><td>${esc(k.goal)}</td><td>${esc(k.when)}</td><td><span class="st-${esc(k.status)}">${esc(stL[k.status] || k.status)}</span> ${esc(k.result)}</td></tr>`).join("")}</tbody></table>`;
+  const P = M.promise;
+  if (P) h += `<h2 style="margin-top:14px">결과 약속</h2><table><thead><tr><th>결과 지표</th><th>지금</th><th>목표</th></tr></thead><tbody>${P.metrics.map(m => `<tr><td><b>${esc(m.t)}</b></td><td>${esc(m.now)}</td><td>${esc(m.goal)}</td></tr>`).join("")}</tbody></table><p class="note">증거: ${esc(P.evidence)}<br>보고: ${esc(P.when)}<br>${esc(P.fail)}</p>`;
   h += `<h2 style="margin-top:14px">판매 연결 숫자 <span class="note">${esc(M.funnel.at)} 실측 · ${esc(M.funnel.src)}</span></h2><table><thead><tr><th>계정</th><th>팔로워</th><th>도달(30일)</th><th>프로필 방문</th><th>링크 탭</th><th>판매처 유입</th><th>판매</th></tr></thead><tbody>${M.funnel.rows.map(r => `<tr><td>${esc(acctName(r.id))}</td><td>${esc(r.followers)}</td><td>${esc(r.reached)}</td><td>${esc(r.visits)}</td><td>${esc(r.taps)}</td><td>${esc(r.store)}</td><td>${esc(r.sales)}</td></tr>`).join("")}</tbody></table>`;
   h += `<h2 style="margin-top:14px">대표 판단 (왜 아무것도 바뀌지 않았나)</h2><p>${esc(M.judgment)}</p><ol>${M.causes.map(c => `<li><b>${esc(c.t)}</b> — ${esc(c.evidence)}</li>`).join("")}</ol>`;
   h += `<details><summary>멈춘 일 ${M.stopped.length}건 (사유)</summary><ul>${M.stopped.map(x => `<li>${esc(x.t)} — ${esc(x.why)}</li>`).join("")}</ul></details></div>`;
@@ -290,7 +292,8 @@ function go(v, sub) {
 Promise.all([fetch("data/accounts.json").then(r => r.json()), fetch("data/notes.json").then(r => r.json()),
              fetch("data/metrics.csv").then(r => r.text()), fetch("data/deer.csv").then(r => r.ok ? r.text() : "").catch(() => ""), fetch("data/updated.json").then(r => r.json()).catch(() => ({}))])
   .then(([a, n, csv, deer, u]) => {
-    A = a; N = n; R = latest(parseCSV(csv).concat(deer ? parseCSV(deer) : []));
+    A = a; N = n; const gone = new Set((N.deleted || []).map(u => u.replace(/\/?$/, "/")));
+    R = latest(parseCSV(csv).concat(deer ? parseCSV(deer) : [])).filter(r => !gone.has(String(r.url).replace(/\/?$/, "/")));  // taken-down reels do not count
     const ext = A.filter(a => a.id === "0deerr0").length;
     document.getElementById("acctN").textContent = `전체 ${A.length}개 계정 운영판 (직접 측정 ${A.length - ext}개, 사슴은 영상 탭 수집값 사용). `;
     document.getElementById("barP").textContent = N.bar.plays;

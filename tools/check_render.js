@@ -23,5 +23,6 @@ setTimeout(() => {
   if (!els.kpis || !els.kpis.innerHTML) errs.push("kpis: empty");
   if (JSON.parse(read("notes.json")).reset && !(els.money && els.money.innerHTML.includes("수익화"))) errs.push("money: empty");
   if (errs.length) { console.log("RENDER FAIL\n" + errs.join("\n")); process.exit(1); }
+  if (process.env.SHOW) console.log(els.kpis.innerHTML.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
   console.log(`RENDER OK ${views.length} views, kpis ${els.kpis.innerHTML.length} chars`);
 }, 200);

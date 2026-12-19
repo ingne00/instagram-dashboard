@@ -62,7 +62,7 @@
    "done_when": "WR8·WR9·GO5·GO6 중 48시간 재생 300 이상이면서 좋아요율 2.0% 이상(반올림 없음) 2편 이상",
    "next": "2026-12-20",
    "doneDate": "2026-12-19",
-   "evidence": "12/19 제로베이스 재판정으로 멈춤 — 사유는 맨 위 \"멈춘 일\""
+   "evidence": "기준 미충족 상태에서 멈춤(12/19 제로베이스) → 심각 p8 \"판매 0\"으로 옮김. 원래 기준: WR8·WR9·GO5·GO6 중 48시간 재생 300 이상이면서 좋아요율 2.0% 이상(반올림 없음) 2편 이상"
   },
   {
    "id": "p2",
@@ -91,7 +91,7 @@
    "done_when": "7개 계정 팔로워 합계 30명 이상(12/16 기준 9명)",
    "next": "2026-12-22",
    "doneDate": "2026-12-19",
-   "evidence": "12/19 제로베이스 재판정으로 멈춤 — 사유는 맨 위 \"멈춘 일\""
+   "evidence": "기준 미충족 상태에서 멈춤(12/19 제로베이스) → 심각 p8 \"판매 0\"으로 옮김. 원래 기준: 7개 계정 팔로워 합계 30명 이상(12/16 기준 9명)"
   },
   {
    "id": "p4",
@@ -106,7 +106,7 @@
    "done_when": "12/22에 제작 리듬(주당 편수·계정 순서)과 하이라이트 여부를 결정 기록에 남김",
    "next": "2026-12-22",
    "doneDate": "2026-12-19",
-   "evidence": "12/19 제로베이스 재판정으로 멈춤 — 사유는 맨 위 \"멈춘 일\""
+   "evidence": "기준 미충족 상태에서 멈춤(12/19 제로베이스) → 심각 p8 \"판매 0\"으로 옮김. 원래 기준: 12/22에 제작 리듬(주당 편수·계정 순서)과 하이라이트 여부를 결정 기록에 남김"
   },
   {
    "id": "p5",
@@ -122,7 +122,7 @@
    "done_when": "DO4 48시간 재생 300 이상이면서 좋아요율 2.0% 이상(반올림 없음)",
    "next": "2026-12-20",
    "doneDate": "2026-12-19",
-   "evidence": "12/19 제로베이스 재판정으로 멈춤 — 사유는 맨 위 \"멈춘 일\""
+   "evidence": "기준 미충족 상태에서 멈춤(12/19 제로베이스) → 심각 p8 \"판매 0\"으로 옮김. 원래 기준: DO4 48시간 재생 300 이상이면서 좋아요율 2.0% 이상(반올림 없음)"
   },
   {
    "id": "p6",
@@ -171,6 +171,30 @@
    "state": "done",
    "doneDate": "2026-12-14",
    "evidence": "18편 교체 게시(queue.json posted, 옛 판 deleted), 길이·음량 −14 LUFS·접촉 시트·발음 평가 통과, 사용자 샘플 청취 후 Ava 선택"
+  },
+  {
+   "id": "p8",
+   "sev": "critical",
+   "state": "doing",
+   "title": "판매 0: 인스타 노출이 판매로 이어지는 경로가 없음",
+   "cause": "릴스 끝 행동이 '프로필 링크'뿐. WR5 1,600회 → 스토어 유입 5일 2회·결제 0, Payhip·Kindle 판매 0",
+   "action": "댓글 키워드 → 무료 자료 DM → 유료 상품 릴스 4편(남긴 일 1), 매일 판매 연결 숫자 실측(남긴 일 2)",
+   "owner": "인스타 탭",
+   "since": "2026-12-19",
+   "done_when": "12/27까지 인스타 경유 판매 1건 이상",
+   "next": "2026-12-20"
+  },
+  {
+   "id": "p9",
+   "sev": "warn",
+   "state": "open",
+   "title": "판매 연결 릴스 4편 게시 승인",
+   "cause": "외부 게시는 사용자 승인 뒤",
+   "action": "시안 4편과 무료 자료를 대시보드 총괄에 승인 요청으로 보냄",
+   "owner": "사용자",
+   "since": "2026-12-19",
+   "done_when": "승인 또는 수정 지시 1회",
+   "next": "2026-12-20"
   }
  ],
  "checklist": {
@@ -1152,6 +1176,53 @@
     "t": "영상 탭 유니콘 캡션 결정(12/16), WR5 스토어 유입 판정(12/20)",
     "why": "영상 탭·스마트스토어 탭 소관이라 이 판에서 뺌"
    }
-  ]
- }
+  ],
+  "promise": {
+   "metrics": [
+    {
+     "t": "키워드 댓글(4계정 합계)",
+     "now": "0",
+     "goal": "판매 연결 릴스 게시 72시간 안 10건"
+    },
+    {
+     "t": "프로필 링크 탭(4계정 합계)",
+     "now": "실측 중(12/19 밤 첫 값)",
+     "goal": "7일 20회"
+    },
+    {
+     "t": "인스타 경유 판매(스토어·Payhip·Kindle)",
+     "now": "0",
+     "goal": "12/27까지 1건"
+    }
+   ],
+   "evidence": "이 표(판매 연결 숫자) + 릴스 URL(측정 기록 탭) + 스마트스토어 인스타 유입 기록. 공개 주소 https://ingne00.github.io/instagram-dashboard/",
+   "when": "매일 10:30 갱신. 첫 판정: 게시 72시간 뒤(승인 후 12/20 게시면 12/23 10:30) — 성공 = 키워드 댓글 10건 이상이면서 링크 탭 20회 이상, 실패 = 미달 시 훅·무료 자료를 다른 가설로 교체. 판매 판정 12/27 10:30 — 1건 이상 성공",
+   "fail": "약속을 못 지키면 총괄 해임 기준에 따른다"
+  }
+ },
+ "deleted": [
+  "https://www.instagram.com/0dolphiin0/reel/Dg1Bv-YB_og/",
+  "https://www.instagram.com/0dolphiin0/reel/Dg6NytthJbJ/",
+  "https://www.instagram.com/0dolphiin0/reel/DguiNghhDM5/",
+  "https://www.instagram.com/0dolphiin0/reel/Dguj2E7O-BI/",
+  "https://www.instagram.com/0elephannt0/reel/Dg1AxRBSL1O/",
+  "https://www.instagram.com/0elephannt0/reel/Dg1COcty-2q/",
+  "https://www.instagram.com/0elephannt0/reel/DguhWbayIW9/",
+  "https://www.instagram.com/0elephannt0/reel/Dguij69SPCP/",
+  "https://www.instagram.com/0goaat0/reel/Dg1BFckTFa8/",
+  "https://www.instagram.com/0goaat0/reel/Dg1Cq85zAvA/",
+  "https://www.instagram.com/0goaat0/reel/DguhqJkTJLM/",
+  "https://www.instagram.com/0goaat0/reel/DgujKpVzqAF/",
+  "https://www.instagram.com/0whiterabiit0/reel/Dg1BaZlTiRO/",
+  "https://www.instagram.com/0whiterabiit0/reel/Dg1DGoCz9n9/",
+  "https://www.instagram.com/0whiterabiit0/reel/Dg44vRHTA2a/",
+  "https://www.instagram.com/0whiterabiit0/reel/Dg4531rTxUB/",
+  "https://www.instagram.com/0whiterabiit0/reel/Dg45EtJTVDO/",
+  "https://www.instagram.com/0whiterabiit0/reel/Dg45XrhTCNx/",
+  "https://www.instagram.com/0whiterabiit0/reel/Dg45liXzCXD/",
+  "https://www.instagram.com/0whiterabiit0/reel/Dg46GENzjzC/",
+  "https://www.instagram.com/0whiterabiit0/reel/Dg46alBT3z-/",
+  "https://www.instagram.com/0whiterabiit0/reel/Dguh8Wtzexu/",
+  "https://www.instagram.com/0whiterabiit0/reel/DgujgMrTHUJ/"
+ ]
 }
