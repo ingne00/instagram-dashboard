@@ -9,7 +9,7 @@ const document = { getElementById: id => (els[id] = els[id] || { innerHTML: "", 
 const read = f => fs.readFileSync(path.join(root, "data", f), "utf8");
 const res = f => { const p = path.join(root, "data", f); const ok = fs.existsSync(p);
   return Promise.resolve({ ok, json: () => Promise.resolve(JSON.parse(read(f))), text: () => Promise.resolve(ok ? read(f) : "") }); };
-const ctx = { document, location: { hash: "" }, fetch: u => res(u.replace("data/", "")), console, Promise, Date, Math, JSON, String, Number, Object, Map, Set };
+const ctx = { document, window: { addEventListener() {} }, location: { hash: "" }, fetch: u => res(u.replace("data/", "")), console, Promise, Date, Math, JSON, String, Number, Object, Map, Set };
 vm.createContext(ctx);
 vm.runInContext(script.replace(/\.catch\(e => \{ document[\s\S]*?\}\);\s*$/, ";"), ctx);
 setTimeout(() => {

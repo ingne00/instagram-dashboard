@@ -18,7 +18,7 @@
   .sub,.note { color:var(--ink2); margin:0; } .note { font-size:13px; }
   .card { background:var(--surface); border-radius:12px; padding:16px; }
   .money { border-left:5px solid var(--down); margin-top:14px; } .money h2 { margin:0 0 8px; }
-  .money table { width:100%; border-collapse:collapse; } .money td,.money th { padding:5px 6px; border-bottom:1px solid var(--grid); text-align:left; vertical-align:top; font-size:14px; }
+  .money table { width:100%; border-collapse:collapse; } .money td,.money th { word-break:break-word; padding:5px 6px; border-bottom:1px solid var(--grid); text-align:left; vertical-align:top; font-size:14px; }
   .money .st-done { color:var(--up); font-weight:700; } .money .st-doing { color:var(--info); font-weight:700; } .money .st-ask { color:var(--warn); font-weight:700; }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:16px; }
   .kpi .v { font-size:28px; font-weight:800; margin:2px 0 0; } .kpi .l { color:var(--ink2); font-size:13px; }
@@ -215,7 +215,7 @@ function viewCheck() {
 
 function viewPlan() {
   const t = today(), stL = { done: "끝남", doing: "진행 중", todo: "예정", auto: "자동", wait: "조건 대기" };
-  const dated = N.schedule.filter(e => /^\d{4}/.test(e.date)), other = N.schedule.filter(e => !/^\d{4}/.test(e.date));
+  const dated = N.schedule.filter(e => /^\d{4}/.test(e.date)).sort((a, b) => a.date.localeCompare(b.date)), other = N.schedule.filter(e => !/^\d{4}/.test(e.date));
   const owners = {}; N.schedule.forEach(e => { if (e.status !== "done") owners[e.owner] = (owners[e.owner] || 0) + 1; });
   let h = `<h2>일정 <span class="note">● 끝남 · 파랑 진행 중 · ○ 예정 · 점선 조건 대기</span></h2><div class="card"><div class="tl">` +
     dated.map(e => `<div class="ev ${esc(e.status)}"><span class="d">${esc(e.date.slice(5))}</span>${e.date === t ? '<span class="tag today">오늘</span>' : ""}<span class="tag">${stL[e.status]}</span>
@@ -299,6 +299,7 @@ Promise.all([fetch("data/accounts.json").then(r => r.json()), fetch("data/notes.
     document.getElementById("money").innerHTML = moneyTop();
     kpis();
     const [v, s] = location.hash.slice(1).split("/"); go(v || "ops", s);
+    window.addEventListener("hashchange", () => { const [v2, s2] = location.hash.slice(1).split("/"); go(v2 || "ops", s2); });
   })
   .catch(e => { document.getElementById("view").innerHTML = `<p class="empty">데이터를 읽지 못했습니다: ${esc(e.message)}</p>`; });
 </script>
