@@ -11,6 +11,9 @@ python "$repo\sync_deer.py" | Out-Null   # 0deerr0 numbers from the 영상 tab's
 Set-Location $repo
 git add data/metrics.csv data/deer.csv data/notes.json data/accounts.json index.html 2>$null
 $changed = git diff --cached --name-only
+# 12/19 notes.json keys broke the public page for hours; never push a page that does not render.
+$chk = node "$repo\tools\check_render.js" 2>&1 | Out-String
+if ($LASTEXITCODE -ne 0) { Write-Log ("render check FAILED, not pushed: " + ($chk -split "`n" | Select-Object -First 3) -join ' / '); git reset -q; exit 1 }
 if (-not $changed) { Write-Log 'no change'; exit }
 $now = Get-Date -Format 'yyyy-MM-dd HH:mm'
 Set-Content -Encoding utf8 -Path "$repo\data\updated.json" -Value ('{"at": "' + $now + '"}')
