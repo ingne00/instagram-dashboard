@@ -158,7 +158,8 @@
    "since": "2026-12-14",
    "state": "done",
    "doneDate": "2026-12-15",
-   "evidence": "12/14 20:31 재측정 성공(measured 1 of 1, 비밀번호 요구 없음), 12/15 22:01 MG1 게시 성공(Dg-FcFai_73), 22:56 측정 8 of 8"
+   "evidence": "12/14 20:31 재측정 성공(measured 1 of 1, 비밀번호 요구 없음), 12/15 22:01 MG1 게시 성공(Dg-FcFai_73), 22:56 측정 8 of 8",
+   "progress": "12/20 판매 연결 릴스 4편 게시. 30일 퍼널: 도달 15,935 → 프로필 방문 36 → 링크 탭 5"
   },
   {
    "id": "p9",
@@ -169,8 +170,8 @@
    "owner": "인스타 탭",
    "since": "2026-12-13",
    "state": "done",
-   "doneDate": "2026-12-14",
-   "evidence": "18편 교체 게시(queue.json posted, 옛 판 deleted), 길이·음량 −14 LUFS·접촉 시트·발음 평가 통과, 사용자 샘플 청취 후 Ava 선택"
+   "doneDate": "2026-12-20",
+   "evidence": "사용자 직접 승인(인스타 탭 12/20) → 4편 게시 WR10 instagram.com/0whiterabiit0/reel/DhJ9jtZT7KX · DO5 instagram.com/0dolphiin0/reel/DhJ9MFQtzuC · GO7 instagram.com/0goaat0/reel/DhKAJLATuTJ · EL8 instagram.com/0elephannt0/reel/DhKA0rtyw0V"
   },
   {
    "id": "p8",
@@ -182,19 +183,22 @@
    "owner": "인스타 탭",
    "since": "2026-12-19",
    "done_when": "12/27까지 인스타 경유 판매 1건 이상",
-   "next": "2026-12-20"
+   "next": "2026-12-20",
+   "progress": "12/20 판매 연결 릴스 4편 게시. 30일 퍼널: 도달 15,935 → 프로필 방문 36 → 링크 탭 5"
   },
   {
    "id": "p9",
    "sev": "warn",
-   "state": "open",
+   "state": "done",
    "title": "판매 연결 릴스 4편 게시 승인",
    "cause": "외부 게시는 사용자 승인 뒤",
    "action": "시안 4편과 무료 자료를 대시보드 총괄에 승인 요청으로 보냄",
    "owner": "사용자",
    "since": "2026-12-19",
    "done_when": "승인 또는 수정 지시 1회",
-   "next": "2026-12-20"
+   "next": "2026-12-20",
+   "doneDate": "2026-12-20",
+   "evidence": "사용자 직접 승인(인스타 탭 12/20) → 4편 게시 WR10 instagram.com/0whiterabiit0/reel/DhJ9jtZT7KX · DO5 instagram.com/0dolphiin0/reel/DhJ9MFQtzuC · GO7 instagram.com/0goaat0/reel/DhKAJLATuTJ · EL8 instagram.com/0elephannt0/reel/DhKA0rtyw0V"
   }
  ],
  "checklist": {
@@ -769,11 +773,27 @@
   },
   {
    "date": "2026-12-20",
-   "task": "판매 연결 릴스 4편 게시(사용자 승인 뒤) · 키워드 댓글 DM 응답",
+   "task": "판매 연결 릴스 4편 게시(사용자 승인 뒤) · 키워드 댓글 DM 응답 → 12/20 게시 완료",
    "owner": "인스타 탭",
-   "status": "todo",
+   "status": "done",
    "done_when": "72시간 안 키워드 댓글 10건·링크 탭 20회",
    "next": "2026-12-20"
+  },
+  {
+   "date": "2026-12-20",
+   "task": "키워드 댓글 공개 답글(주휴·BBQ·PROMPT) 20:30",
+   "owner": "인스타 탭",
+   "status": "todo",
+   "done_when": "새 키워드 댓글 전부 답글",
+   "next": "2026-12-20"
+  },
+  {
+   "date": "2026-12-23",
+   "task": "X4 72시간 판정 13:30: 키워드 댓글 10 + 링크 탭 20",
+   "owner": "인스타 탭",
+   "status": "todo",
+   "done_when": "판정 기록",
+   "next": "2026-12-23"
   }
  ],
  "decisions": [
@@ -956,6 +976,11 @@
    "d": "2026-12-19",
    "t": "화이트래빗 프로필 링크 1번을 무료 주휴수당 계산기(nigs-calc.netlify.app/?ig=wr)로 교체, 쿠폰계산기 링크 내림(사용자 앱 작업)",
    "why": "WR-A 키워드 답글이 가리킬 곳. 5개: 계산기·전체 상품·배달앱 정산·메뉴 원가·창업 점검표. 대시보드 탭 Aside 읽기 확인 23:2x"
+  },
+  {
+   "d": "2026-12-20",
+   "t": "판매 연결 릴스 4편 게시(WR-A·DO-A·EL-C·GO-A), 공개 답글만",
+   "why": "사용자 직접 승인(인스타 탭). 무료 카드 생겨 EL-A·GO-B 대신 키워드형 EL-C·GO-A. WR-A는 주휴 발음 재녹음 후 받아쓰기 확인"
   }
  ],
  "formats": [
@@ -1038,9 +1063,9 @@
   {
    "id": "X4",
    "title": "판매 연결 릴스 4편: 키워드 댓글 → 무료 자료 → 유료 상품",
-   "status": "게시 중 (12/20 사용자 승인)",
+   "status": "게시 완료 12/20 13:11, 판정 대기(정의상 72시간)",
    "start": "2026-12-20",
-   "check": "게시 72시간 뒤 (12/23 10:30), 판매는 12/27",
+   "check": "12/23 13:30 (키워드 댓글·링크 탭), 판매 12/27",
    "success": "키워드 댓글 합계 10건 이상이면서 링크 탭 20회 이상. 12/27까지 인스타 경유 판매 1건",
    "kill": "미달이면 훅과 무료 자료를 다른 가설로 바꿈(EL-B 한글 치트시트, WR-B 주급표, DO-B 신탁 고르기)",
    "result": "WR-A(주휴→무료 계산기)·DO-A(1장 원문→Kindle 샘플)·EL-C(BBQ→무료 카드 payhip.com/b/GwA4W)·GO-A(PROMPT→무료 카드 payhip.com/b/tohk0). WR-A는 주휴 발음 수정 후 재렌더(받아쓰기 확인)"
@@ -1082,9 +1107,9 @@
    {
     "t": "판매 연결 릴스: 댓글 키워드 → 무료 자료 DM → 유료 상품 (코끼리·염소·화이트래빗·돌고래 각 1편)",
     "goal": "게시 72시간 안 키워드 댓글 합계 10건 · 링크 탭 20회 · 판매 1건(12/27까지)",
-    "when": "시안 4편 12/19 밤 완성 → 사용자 승인 즉시 12/20 오전 게시",
-    "status": "ask",
-    "result": "시안 12편 → 4편 선정(WR-A·DO-A·EL-A·GO-B, ig-human 79~84점 PASS) · 렌더 진행 중 · 게시 승인 요청 12/19 발송 · 무료 카드 2종 전자책제작 탭에 요청"
+    "when": "12/20 12:39~13:11 게시 완료 → 72시간 판정 12/23 13:30",
+    "status": "doing",
+    "result": "4편 게시(사용자 승인 12/20): WR10 instagram.com/0whiterabiit0/reel/DhJ9jtZT7KX · DO5 instagram.com/0dolphiin0/reel/DhJ9MFQtzuC · GO7 instagram.com/0goaat0/reel/DhKAJLATuTJ · EL8 instagram.com/0elephannt0/reel/DhKA0rtyw0V. 공개 답글 하루 2회(10:30·20:30)"
    },
    {
     "t": "판매 연결 숫자 매일 실측 (프로필 방문 · 링크 탭 · 판매처 유입 · 판매)",
