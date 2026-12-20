@@ -22,6 +22,10 @@ setTimeout(() => {
   }
   if (!els.kpis || !els.kpis.innerHTML) errs.push("kpis: empty");
   if (JSON.parse(read("notes.json")).reset && !(els.money && els.money.innerHTML.includes("수익화"))) errs.push("money: empty");
+  // 12/20: two problems shared ids p8/p9 and an update landed on the wrong one.
+  const ids = JSON.parse(read("notes.json")).problems.map(p => p.id);
+  const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
+  if (dup.length) errs.push("problems: duplicate id " + dup.join(","));
   if (errs.length) { console.log("RENDER FAIL\n" + errs.join("\n")); process.exit(1); }
   if (process.env.SHOW) console.log(els.kpis.innerHTML.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
   console.log(`RENDER OK ${views.length} views, kpis ${els.kpis.innerHTML.length} chars`);

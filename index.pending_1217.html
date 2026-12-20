@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인스타그램 운영 대시보드</title>
+<style>
+  :root { --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#c2c2c2;
+          --up:#006c10; --down:#dc3c3d; --warn:#b57d00; --info:#257de0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+            --up:#53c556; --down:#eb6263; --warn:#e0a526; --info:#5aa2f0; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink);
+         font:15px/1.5 system-ui,"Segoe UI","Malgun Gothic",sans-serif; font-variant-numeric:tabular-nums; }
+  main { max-width:1180px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:17px; margin:26px 0 10px; }
+  .sub,.note { color:var(--ink2); margin:0; } .note { font-size:13px; }
+  .card { background:var(--surface); border-radius:12px; padding:16px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:16px; }
+  .kpi .v { font-size:28px; font-weight:800; margin:2px 0 0; } .kpi .l { color:var(--ink2); font-size:13px; }
+  .kpi.bad .v { color:var(--down); } .kpi.good .v { color:var(--up); } .kpi.warn .v { color:var(--warn); }
+  .tabs { display:flex; gap:4px; margin-top:18px; border-bottom:1px solid var(--axis); overflow-x:auto; }
+  .tabs button { border:0; background:none; color:var(--ink2); font:inherit; font-weight:600; font-size:15px;
+                 padding:10px 14px; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-1px; white-space:nowrap; }
+  .tabs button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--ink); }
+  .pills { display:flex; gap:6px; flex-wrap:wrap; margin:14px 0 4px; }
+  .pills button { border:1px solid var(--axis); background:var(--surface); color:var(--ink); font:inherit; font-weight:600;
+                  border-radius:999px; padding:5px 14px; cursor:pointer; }
+  .pills button[aria-selected="true"] { background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  .status { display:flex; flex-direction:column; gap:6px; }
+  .st { border-left:5px solid var(--axis); padding:8px 12px; background:var(--surface); border-radius:8px; }
+  .st.bad { border-color:var(--down); } .st.warn { border-color:var(--warn); } .st.info { border-color:var(--info); } .st.good { border-color:var(--up); }
+  .cols3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media (max-width:860px) { .cols3 { grid-template-columns:1fr; } }
+  .dir h3 { margin:0 0 6px; font-size:15px; } .dir p { margin:0; color:var(--ink2); font-size:14px; }
+  .prob { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:10px; }
+  .prob .card { border-top:4px solid var(--axis); } .prob .critical { border-top-color:var(--down); }
+  .prob .warn { border-top-color:var(--warn); } .prob .info { border-top-color:var(--info); }
+  .prob h3 { margin:0 0 6px; font-size:15px; } .prob dl { display:grid; grid-template-columns:44px 1fr; gap:2px 8px; margin:0; font-size:14px; }
+  .prob dt { color:var(--ink2); }
+  .sev { font-size:12px; font-weight:700; border-radius:999px; padding:1px 8px; color:#fff; margin-right:6px; }
+  .sev.critical { background:var(--down); } .sev.warn { background:var(--warn); } .sev.info { background:var(--info); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th,td { padding:6px 8px; text-align:right; border-bottom:1px solid var(--grid); }
+  th:first-child,td:first-child,th.l,td.l { text-align:left; }
+  th { color:var(--ink2); font-weight:600; } td a { color:inherit; }
+  .scroll { overflow-x:auto; }
+  .chk td, .chk th { text-align:center; white-space:nowrap; } .chk td:first-child, .chk th:first-child { text-align:left; }
+  .cell { display:inline-block; min-width:30px; border-radius:6px; padding:2px 6px; font-size:13px; cursor:default; }
+  .c-pass { background:#d7f0db; } .c-minor { background:#fbeec2; } .c-fix { background:#f8d0d0; } .c-doing { background:#d6e6fa; }
+  .c-todo { background:var(--grid); } .c-unknown { background:#efe3f6; } .c-na { color:var(--ink2); }
+  @media (prefers-color-scheme: dark) { .c-pass{background:#1f4a26}.c-minor{background:#54461a}.c-fix{background:#5a2424}.c-doing{background:#1d3a5c}.c-unknown{background:#3e2a4a} }
+  .bar { display:flex; height:8px; border-radius:4px; overflow:hidden; background:var(--grid); margin-top:6px; }
+  .bar i { display:block; }
+  .tl { position:relative; margin-left:8px; border-left:2px solid var(--axis); padding-left:16px; }
+  .ev { position:relative; margin:0 0 10px; }
+  .ev::before { content:""; position:absolute; left:-23px; top:6px; width:12px; height:12px; border-radius:50%; background:var(--axis); }
+  .ev.done::before { background:var(--up); } .ev.doing::before { background:var(--info); } .ev.todo::before { background:var(--surface); border:2px solid var(--warn); }
+  .ev.auto::before { background:var(--ink2); } .ev.wait::before { background:var(--surface); border:2px dashed var(--axis); }
+  .ev .d { font-weight:700; } .ev .o { color:var(--ink2); font-size:13px; }
+  .tag { font-size:12px; border-radius:999px; padding:1px 8px; margin-left:6px; border:1px solid var(--axis); color:var(--ink2); }
+  .tag.today { background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+  .tile { border-top:4px solid var(--c); cursor:pointer; }
+  .tile .name { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:600; }
+  .tile .big { font-size:28px; font-weight:700; margin:6px 0 0; }
+  .kv { display:flex; justify-content:space-between; font-size:13px; color:var(--ink2); margin-top:4px; } .kv b { color:var(--ink); }
+  .badge { font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; color:#fff; white-space:nowrap; }
+  .b-crit { background:var(--down); } .b-chk { background:var(--warn); } .b-grow { background:var(--up); } .b-wait { background:var(--axis); color:var(--ink); }
+  .r-PASS { color:var(--up); font-weight:700; } .r-FAIL { color:var(--down); } .r-MEASURING { color:var(--info); }
+  .card.done { opacity:.8; border-left:4px solid var(--up); } .stt { font-size:12px; font-weight:700; border-radius:999px; padding:1px 8px; margin-left:6px; background:#eee; } .stt.doing { background:#dbeafe; } .stt.open { background:#fde2e1; } .stt.done { background:#d1fae5; }
+  svg { display:block; width:100%; height:auto; } svg text { fill:var(--ink2); font-size:12px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; color:var(--ink2); font-size:13px; margin-bottom:6px; }
+  .legend span { display:flex; align-items:center; gap:6px; } .sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  .exp { border-left:4px solid var(--axis); margin-top:10px; } .exp h3 { margin:0 0 6px; font-size:15px; }
+  .exp dl { display:grid; grid-template-columns:90px 1fr; gap:2px 10px; margin:0; font-size:14px; } .exp dt { color:var(--ink2); }
+  .empty { color:var(--ink2); padding:20px 0; text-align:center; }
+  footer { color:var(--ink2); font-size:13px; margin-top:32px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>인스타그램 운영 대시보드</h1>
+  <p class="sub"><span id="acctN"></span> 릴스는 게시 48시간 뒤 읽기 전용으로 재고, 재생 <b id="barP"></b>회 이상 그리고 좋아요율 <b id="barR"></b>% 이상이면 통과로 봅니다.</p>
+  <div class="kpis" id="kpis"></div>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <div id="view"></div>
+  <footer id="foot"></footer>
+</main>
+<script>
+const FMT_COLOR = { template:"#9c9c9c", v4:"#257de0", v5:"#00b894", unicorn:"#f47230", toon:"#c0392b", picture:"#b57d00" };
+const VIEWS = [["ops","운영판"],["check","점검표"],["plan","일정"],["perf","성과"],["exp","실험"]];
+const MAIN4 = ["0whiterabiit0","0elephannt0","0goaat0","0dolphiin0"];
+let A = [], N = {}, R = [];
+
+function parseCSV(t) {
+  const rows = []; let row = [], f = "", q = false;
+  t = t.replace(/^﻿/, "");
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n") { row.push(f.replace(/\r$/, "")); rows.push(row); row = []; f = ""; } else f += c;
+  }
+  if (f || row.length) { row.push(f.replace(/\r$/, "")); rows.push(row); }
+  const h = rows.shift();
+  return rows.filter(r => r.length === h.length).map(r => Object.fromEntries(h.map((k, i) => [k, r[i]])));
+}
+function fmtOf(id) {
+  if (/^ep\d+/i.test(id)) return "unicorn";
+  if (/^TM\d/.test(id)) return "toon";
+  if (/^(MG|PK)\d/.test(id)) return "picture";
+  if (/^(EL|GO|WR|DO)\d/.test(id)) return parseInt(id.slice(2), 10) >= 3 ? "v5" : "v4";
+  return "template";
+}
+const num = v => (v === "" || v === "NA" || v == null) ? null : +v;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const fmtLabel = k => (N.formats.find(f => f.key === k) || {}).label || k;
+const acctName = id => (A.find(a => a.id === id) || {}).name || id;
+const today = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); };
+// One row per reel (the last measurement), and the bar is checked on the unrounded rate.
+function latest(rows) {
+  const m = new Map();
+  rows.forEach(r => m.set(r.url || r.id, r));
+  return [...m.values()].map(r => num(r.plays) == null || num(r.likes) == null ? r : { ...r, result: num(r.plays) >= N.bar.plays && 100 * num(r.likes) / num(r.plays) >= N.bar.like_rate ? "PASS" : "FAIL" });
+}
+function stats(rows) {
+  const ok = rows.filter(r => num(r.plays) != null);
+  const plays = ok.reduce((s, r) => s + num(r.plays), 0), likes = ok.reduce((s, r) => s + (num(r.likes) || 0), 0);
+  return { n: rows.length, avg: ok.length ? Math.round(plays / ok.length) : null,
+           rate: plays ? Math.round(1000 * likes / plays) / 10 : null, pass: rows.filter(r => r.result === "PASS").length };
+}
+
+function kpis() {
+  const main = R.filter(r => MAIN4.includes(r.account)), fresh = main.filter(r => fmtOf(r.id) !== "template");
+  const s = stats(fresh), uni = stats(R.filter(r => r.account === "0unicorrn0"));
+  const fol = MAIN4.reduce((t, id) => t + (N.followers.values[id] || 0), 0);
+  const folAll = A.reduce((t, a) => t + (N.followers.values[a.id] || 0), 0), main4 = MAIN4.map(acctName).join("·");
+  const userTodo = N.schedule.filter(e => e.status === "todo" && /사용자/.test(e.owner)).length + N.problems.filter(p => p.owner === "사용자" && p.state !== "done").length;
+  const k = [
+    [main.filter(r => r.result === "PASS").length + "편", `기준 통과 릴스: 재생 ${N.bar.plays}회 이상이면서 좋아요율 ${N.bar.like_rate.toFixed(1)}% 이상, 반올림 없음 (${main4})`, main.some(r => r.result === "PASS") ? "good" : "bad"],
+    [s.avg == null ? "-" : s.avg + "회", `새 형식 평균 재생 (유니콘 ${uni.avg ?? "-"}회)`, s.avg >= N.bar.plays ? "good" : "warn"],
+    [s.rate == null ? "-" : s.rate + "%", `새 형식 좋아요율 (유니콘 ${uni.rate ?? "-"}%)`, s.rate >= N.bar.like_rate ? "good" : "bad"],
+    [folAll + "명", `팔로워: 전체 ${A.length}개 계정 합계 (${N.followers.date.slice(5)} 기준). 이 중 ${main4} ${fol}명`, folAll >= 100 ? "good" : "bad"],
+    [N.problems.filter(p => p.sev === "critical" && p.state !== "done").length + "건", "심각한 문제 (해결 전)", N.problems.some(p => p.sev === "critical" && p.state !== "done") ? "bad" : "good"],
+    [userTodo + "건", "사용자 결정·작업 대기", userTodo ? "warn" : "good"]
+  ];
+  document.getElementById("kpis").innerHTML = k.map(([v, l, c]) => `<div class="card kpi ${c}"><div class="l">${esc(l)}</div><p class="v">${esc(v)}</p></div>`).join("");
+}
+
+function viewOps() {
+  let h = `<h2>지금 상태</h2><div class="status">${N.status.map(s => `<div class="st ${esc(s.s)}">${esc(s.t)}</div>`).join("")}</div>`;
+  h += `<h2>운영 방향 <span class="note">북극성: ${esc(N.northStar)}</span></h2><div class="cols3">${N.direction.map(d => `<div class="card dir"><h3>${esc(d.t)}</h3><p>${esc(d.why)}</p></div>`).join("")}</div>`;
+  const order = { critical: 0, warn: 1, info: 2 }, sevL = { critical: "심각", warn: "주의", info: "참고" };
+  const stL = { open: "남음", doing: "진행 중", done: "완료" };
+  const openP = N.problems.filter(p => p.state !== "done"), doneP = N.problems.filter(p => p.state === "done");
+  h += `<h2>고칠 문제 (${openP.length}) <span class="note">완료된 문제는 아래 '해결됨'으로 옮깁니다</span></h2><div class="prob">${[...openP].sort((a, b) => order[a.sev] - order[b.sev]).map(p => `
+    <div class="card ${esc(p.sev)}"><h3><span class="sev ${esc(p.sev)}">${sevL[p.sev]}</span>${esc(p.title)}<span class="stt ${esc(p.state || "open")}">${stL[p.state || "open"]}</span></h3><dl>
+    <dt>원인</dt><dd>${esc(p.cause)}</dd><dt>조치</dt><dd>${esc(p.action)}</dd>${p.review ? `<dt>검수</dt><dd>${esc(p.review)}</dd>` : ""}${p.progress ? `<dt>현재</dt><dd>${esc(p.progress)}</dd>` : ""}<dt>담당</dt><dd>${esc(p.owner)} · ${esc(p.since.slice(5))}부터</dd></dl></div>`).join("")}</div>`;
+  if (doneP.length) h += `<h2>해결됨 (${doneP.length})</h2><div class="prob">${doneP.map(p => `
+    <div class="card done"><h3>${esc(p.title)}<span class="stt done">완료 ${esc((p.doneDate || "").slice(5))}</span></h3><dl><dt>증거</dt><dd>${esc(p.evidence)}</dd></dl></div>`).join("")}</div>`;
+  const next = N.schedule.filter(e => e.status === "doing" || e.status === "todo").slice(0, 5);
+  h += `<h2>다음 할 일</h2><div class="card"><table><tbody>${next.map(e => `<tr><td>${esc(e.date.slice(5))}</td><td class=l>${esc(e.task)}</td><td class=l>${esc(e.owner)}</td><td>${e.status === "doing" ? "🔄 진행 중" : "⬜ 예정"}</td></tr>`).join("")}</tbody></table></div>`;
+  h += `<h2>결정 기록</h2><div class="card"><table><tbody>${[...N.decisions].reverse().map(d => `<tr><td>${esc(d.d.slice(5))}</td><td class=l><b>${esc(d.t)}</b></td><td class="l note">${esc(d.why)}</td></tr>`).join("")}</tbody></table></div>`;
+  h += `<h2>대표 메모</h2><div class="card">${esc(N.memo)}</div>`;
+  return h;
+}
+
+function autoCell(key, id) {
+  const all = R.filter(r => r.account === id), rows = all.filter(r => r.result !== "MEASURING");
+  if (key === "result") {
+    if (!rows.length) return all.length ? ["doing", `${all.length}편 48시간 전`] : ["todo", "측정 없음"];
+    const p = rows.filter(r => r.result === "PASS").length, best = Math.max(...rows.map(r => num(r.plays) || 0));
+    return p ? ["pass", `${p}/${rows.length}편 통과`] : best >= N.bar.partial_plays ? ["minor", `0/${rows.length}편, 최고 ${best}회`] : ["fix", `0/${rows.length}편, 최고 ${best}회`];
+  }
+  const f = N.followers.values[id];
+  return f == null ? ["unknown", "수집 안 함"] : f >= 100 ? ["pass", f + "명"] : ["fix", f + "명"];
+}
+function viewCheck() {
+  const C = N.checklist, L = C.legend, ids = A.map(a => a.id);
+  const cell = (id, it) => { const [s, note] = it.auto ? autoCell(it.key, id) : ((C.accounts[id] || {})[it.key] || ["unknown", ""]);
+    return `<span class="cell c-${esc(s)}" title="${esc(note)}">${esc(L[s].split(" ")[0])}</span>`; };
+  let h = `<h2>계정 점검표 <span class="note">칸에 마우스를 올리면 이유가 보입니다</span></h2>
+    <div class="legend">${Object.values(L).map(v => `<span>${esc(v)}</span>`).join("")}</div>
+    <div class="card scroll"><table class="chk"><thead><tr><th>점검 항목</th>${ids.map(id => `<th>${esc(acctName(id))}</th>`).join("")}</tr></thead><tbody>` +
+    C.items.map(it => `<tr><td>${esc(it.label)}${it.auto ? ' <span class="note">(자동)</span>' : ""}</td>${ids.map(id => `<td>${cell(id, it)}</td>`).join("")}</tr>`).join("") +
+    `</tbody><tfoot><tr><td><b>준비율</b></td>${ids.map(id => {
+      const v = C.items.map(it => it.auto ? autoCell(it.key, id)[0] : ((C.accounts[id] || {})[it.key] || ["unknown"])[0]).filter(s => s !== "na");
+      const p = v.filter(s => s === "pass").length, m = v.filter(s => s === "minor" || s === "doing").length;
+      return `<td>${v.length >= C.items.length / 2 ? Math.round(100 * p / v.length) + "%" : "대기"}<div class="bar"><i style="width:${100 * p / (v.length || 1)}%;background:var(--up)"></i><i style="width:${100 * m / (v.length || 1)}%;background:var(--warn)"></i></div></td>`;
+    }).join("")}</tr></tfoot></table></div>`;
+  h += `<h2>계정별 고칠 것 <span class="note">유니콘은 영상 탭 관리라 제외</span></h2><div class="card"><table><tbody>` + ids.filter(id => id !== "0unicorrn0").map(id => {
+    const items = C.items.map(it => [it, it.auto ? autoCell(it.key, id) : ((C.accounts[id] || {})[it.key] || ["unknown", ""])]).filter(([, [s]]) => ["fix", "todo", "unknown", "minor"].includes(s));
+    return items.length ? `<tr><td><b>${esc(acctName(id))}</b></td><td class=l>${items.map(([it, [s, n]]) => `<span class="cell c-${esc(s)}">${esc(it.label)}${n ? ": " + esc(n) : ""}</span>`).join(" ")}</td></tr>` : "";
+  }).join("") + `</tbody></table></div>`;
+  return h;
+}
+
+function viewPlan() {
+  const t = today(), stL = { done: "끝남", doing: "진행 중", todo: "예정", auto: "자동", wait: "조건 대기" };
+  const dated = N.schedule.filter(e => /^\d{4}/.test(e.date)), other = N.schedule.filter(e => !/^\d{4}/.test(e.date));
+  const owners = {}; N.schedule.forEach(e => { if (e.status !== "done") owners[e.owner] = (owners[e.owner] || 0) + 1; });
+  let h = `<h2>일정 <span class="note">● 끝남 · 파랑 진행 중 · ○ 예정 · 점선 조건 대기</span></h2><div class="card"><div class="tl">` +
+    dated.map(e => `<div class="ev ${esc(e.status)}"><span class="d">${esc(e.date.slice(5))}</span>${e.date === t ? '<span class="tag today">오늘</span>' : ""}<span class="tag">${stL[e.status]}</span>
+      <div>${esc(e.task)}</div><div class="o">${esc(e.owner)}</div></div>`).join("") +
+    other.map(e => `<div class="ev ${esc(e.status)}"><span class="d">${esc(e.date)}</span><span class="tag">${stL[e.status]}</span><div>${esc(e.task)}</div><div class="o">${esc(e.owner)}</div></div>`).join("") +
+    `</div></div>`;
+  h += `<h2>담당별 남은 일</h2><div class="card"><table><tbody>${Object.entries(owners).sort((a, b) => b[1] - a[1]).map(([o, n]) => `<tr><td>${esc(o)}</td><td>${n}건</td></tr>`).join("")}</tbody></table></div>`;
+  return h;
+}
+
+function barChart(rows) {
+  if (!rows.length) return `<p class="empty">아직 48시간 측정이 없습니다.</p>`;
+  const W = 900, rowH = 26, left = 150, right = 80, H = rows.length * rowH + 30;
+  const max = Math.max(N.bar.plays * 1.2, ...rows.map(r => num(r.plays) || 0)), x = v => left + (W - left - right) * v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="릴스별 48시간 재생">`;
+  [N.bar.partial_plays, N.bar.plays].forEach((v, i) => {
+    s += `<line x1="${x(v)}" x2="${x(v)}" y1="0" y2="${H - 20}" stroke="${i ? "var(--down)" : "var(--axis)"}" stroke-dasharray="4 3"/><text x="${x(v) + 4}" y="${H - 6}">${v}${i ? " 기준" : " 부분"}</text>`;
+  });
+  rows.forEach((r, i) => {
+    const y = i * rowH + 4, p = num(r.plays) || 0;
+    s += `<text x="${left - 8}" y="${y + 15}" text-anchor="end">${esc(r.id)} · ${esc(r.posted.slice(5, 10))}</text>
+      <rect x="${left}" y="${y}" width="${Math.max(2, x(p) - left)}" height="${rowH - 8}" rx="3" fill="${FMT_COLOR[fmtOf(r.id)]}"><title>${esc(r.id)} 재생 ${p} · 좋아요 ${esc(r.likes)}</title></rect>
+      <text x="${x(p) + 6}" y="${y + 15}">${p.toLocaleString()} · ♥${esc(r.likes)}</text>`;
+  });
+  return s + "</svg>";
+}
+function table(rows, withAcct) {
+  return `<div class="scroll"><table><thead><tr><th>릴스</th>${withAcct ? "<th class=l>계정</th>" : ""}<th class=l>형식</th><th>게시</th><th>측정 시점</th><th>재생</th><th>좋아요</th><th>좋아요율</th><th>판정</th><th>링크</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${esc(r.id)}</td>${withAcct ? `<td class=l>${esc(acctName(r.account))}</td>` : ""}<td class=l>${esc(fmtLabel(fmtOf(r.id)))}</td><td>${esc(r.posted.slice(5))}</td><td>${esc(r.age_h)}시간</td><td>${(num(r.plays) ?? "-").toLocaleString()}</td><td>${esc(r.likes)}</td><td>${r.like_rate === "" ? "-" : esc(r.like_rate) + "%"}</td><td class="r-${esc(r.result)}">${esc(({PASS:"통과",FAIL:"기준 미달(반응 자료)",MEASURING:"48시간 전(영상 탭 수집)"})[r.result] || r.result)}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">보기</a></td></tr>`).join("") + `</tbody></table></div>`;
+}
+function viewPerf(sub) {
+  const pills = `<div class="pills">${[["all", "전체"], ...A.map(a => [a.id, a.name])].map(([k, l]) => `<button aria-selected="${k === sub}" onclick="go('perf','${k}')">${esc(l)}</button>`).join("")}</div>`;
+  if (sub !== "all") {
+    const a = A.find(x => x.id === sub), n = N.accounts[sub] || {}, rows = R.filter(r => r.account === sub).sort((x, y) => x.posted.localeCompare(y.posted));
+    const keys = [...new Set(rows.map(r => fmtOf(r.id)))];
+    return pills + `<h2>${esc(a.name)} <span class="note">@${esc(sub)} · ${esc(a.lang)} · ${esc(a.topic)}</span></h2>
+      <div class="card"><span class="badge b-${esc(n.badge)}">${esc(n.status)}</span> <b>${esc(n.verdict)}</b><p class="note">다음: ${esc(n.next)}</p></div>
+      <h2>릴스별 48시간 재생</h2><div class="card"><div class="legend">${keys.map(k => `<span><i class="sw" style="background:${FMT_COLOR[k]}"></i>${esc(fmtLabel(k))}</span>`).join("")}</div>${barChart(rows)}</div>
+      <h2>측정 기록</h2><div class="card">${rows.length ? table(rows, false) : `<p class="empty">측정 기록이 없습니다.</p>`}</div>`;
+  }
+  let h = pills + `<div class="tiles" style="margin-top:12px">` + A.map(a => {
+    const rows = R.filter(r => r.account === a.id), n = N.accounts[a.id] || {};
+    const latest = rows.filter(r => fmtOf(r.id) !== "template"), st = stats(latest.length ? latest : rows);
+    return `<div class="card tile" style="--c:${a.color}" onclick="go('perf','${a.id}')">
+      <div class="name"><span>${esc(a.name)} <span class="note">@${esc(a.id)}</span></span><span class="badge b-${esc(n.badge)}">${esc(n.status)}</span></div>
+      <p class="big">${st.avg == null ? "-" : st.avg.toLocaleString()}<span class="note"> 평균 재생 (${latest.length && a.id !== "0unicorrn0" ? "새 형식" : "전체"})</span></p>
+      <div class="kv"><span>좋아요율</span><b>${st.rate == null ? "-" : st.rate + "%"}</b></div>
+      <div class="kv"><span>측정 / 통과</span><b>${rows.length} / ${rows.filter(r => r.result === "PASS").length}</b></div></div>`;
+  }).join("") + `</div>`;
+  const keys = ["template", "v4", "v5", "unicorn", "toon"];
+  h += `<h2>형식별 비교</h2><div class="card scroll"><table><thead><tr><th>계정</th>${keys.map(k => `<th>${esc(fmtLabel(k))}</th>`).join("")}</tr></thead><tbody>` +
+    A.filter(a => R.some(r => r.account === a.id)).map(a => `<tr><td>${esc(a.name)}</td>${keys.map(k => {
+      const st = stats(R.filter(r => r.account === a.id && fmtOf(r.id) === k));
+      return `<td>${st.n ? `${st.avg.toLocaleString()}회 · ${st.rate}% <span class="note">(${st.n}편)</span>` : "-"}</td>`; }).join("")}</tr>`).join("") +
+    `</tbody></table><p class="note">칸마다 48시간 평균 재생 · 좋아요율 (편수)</p></div>`;
+  h += `<h2>최근 측정</h2><div class="card">${table([...R].sort((a, b) => b.measured.localeCompare(a.measured) || b.posted.localeCompare(a.posted)).slice(0, 12), true)}</div>`;
+  return h;
+}
+function viewExp() {
+  return `<h2>실험</h2>` + N.experiments.map(e => `<div class="card exp"><h3>${esc(e.id)} · ${esc(e.title)}</h3><dl>
+    <dt>상태</dt><dd>${esc(e.status)}</dd><dt>기간</dt><dd>${esc(e.start)} → ${esc(e.check)}</dd>
+    <dt>성공 기준</dt><dd>${esc(e.success)}</dd>${e.kill ? `<dt>약할 때 다음 시도</dt><dd>${esc(e.kill)}</dd>` : ""}
+    <dt>결과</dt><dd>${esc(e.result || "측정 전")}</dd></dl></div>`).join("") +
+    `<h2>형식 구분</h2><div class="card"><table><tbody>${N.formats.map(f => `<tr><td><i class="sw" style="background:${FMT_COLOR[f.key]}"></i> ${esc(f.label)}</td><td class=l>${esc(f.rule)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function go(v, sub) {
+  if (!VIEWS.some(x => x[0] === v)) v = "ops";
+  sub = sub || "all"; location.hash = v + (v === "perf" && sub !== "all" ? "/" + sub : "");
+  document.getElementById("tabs").innerHTML = VIEWS.map(([k, l]) => `<button role="tab" aria-selected="${k === v}" onclick="go('${k}')">${esc(l)}</button>`).join("");
+  document.getElementById("view").innerHTML = v === "check" ? viewCheck() : v === "plan" ? viewPlan() : v === "perf" ? viewPerf(sub) : v === "exp" ? viewExp() : viewOps();
+}
+Promise.all([fetch("data/accounts.json").then(r => r.json()), fetch("data/notes.json").then(r => r.json()),
+             fetch("data/metrics.csv").then(r => r.text()), fetch("data/deer.csv").then(r => r.ok ? r.text() : "").catch(() => ""), fetch("data/updated.json").then(r => r.json()).catch(() => ({}))])
+  .then(([a, n, csv, deer, u]) => {
+    A = a; N = n; R = latest(parseCSV(csv).concat(deer ? parseCSV(deer) : []));
+    const ext = A.filter(a => a.id === "0deerr0").length;
+    document.getElementById("acctN").textContent = `전체 ${A.length}개 계정 운영판 (직접 측정 ${A.length - ext}개, 사슴은 영상 탭 수집값 사용). `;
+    document.getElementById("barP").textContent = N.bar.plays;
+    document.getElementById("barR").textContent = N.bar.like_rate;
+    document.getElementById("foot").textContent = `측정 데이터 갱신 ${u.at || "-"} · 운영판 갱신 ${N.updated} · 매일 10:00 48시간 지난 릴스를 자동 측정합니다 (읽기 전용).`;
+    kpis();
+    const [v, s] = location.hash.slice(1).split("/"); go(v || "ops", s);
+  })
+  .catch(e => { document.getElementById("view").innerHTML = `<p class="empty">데이터를 읽지 못했습니다: ${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>
