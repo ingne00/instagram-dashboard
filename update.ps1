@@ -1,13 +1,13 @@
 ﻿# Copy the 48h reel metrics into the public dashboard and push it.
-# Called at the end of F:\Aside\insta_queue\metrics_48h.ps1 (daily 10:00) and safe to run by hand.
+# Called at the end of G:\works\insta_queue\metrics_48h.ps1 (daily 10:00) and safe to run by hand.
 $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$repo = 'F:\instagram-dashboard'
+$repo = 'G:\works\instagram-dashboard'
 $log = "$repo\update_log.txt"
 function Write-Log($m) { Add-Content -Encoding utf8 -Path $log -Value ("[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm'), $m) }
 
-Copy-Item -Force 'F:\Aside\insta_queue\metrics.csv' "$repo\data\metrics.csv"
-python "$repo\sync_deer.py" | Out-Null   # 0deerr0 numbers from the 영상 tab's 09:00 collection
+Copy-Item -Force 'G:\works\insta_queue\metrics.csv' "$repo\data\metrics.csv"
+& "C:\Users\Jeong Hee-seok\AppData\Local\Programs\Python\Python312\python.exe" "$repo\sync_deer.py" | Out-Null   # 0deerr0 numbers from the 영상 tab's 09:00 collection
 Set-Location $repo
 git add data/metrics.csv data/deer.csv data/notes.json data/accounts.json index.html 2>$null
 $changed = git diff --cached --name-only

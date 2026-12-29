@@ -1,14 +1,14 @@
 """Copy 0deerr0 (Toon Minute) reel numbers from the 영상 tab's collection into data/deer.csv.
 
-Source: F:\\painted-origins-stats\\data\\metrics.csv (channel=toonminute, platform=instagram, daily 09:00).
+Source: G:\\works\\painted-origins-stats\\data\\metrics.csv (channel=toonminute, platform=instagram, daily 09:00).
 For each reel, use the first daily snapshot taken 48 h or more after posting; if none yet, use the
 latest snapshot and mark it MEASURING. Same columns as data/metrics.csv.
 """
 import csv
 from datetime import datetime
 
-SRC = r"F:\painted-origins-stats\data\metrics.csv"
-OUT = r"F:\instagram-dashboard\data\deer.csv"
+SRC = r"G:\works\painted-origins-stats\data\metrics.csv"
+OUT = r"G:\works\instagram-dashboard\data\deer.csv"
 # Post times from 영상\toonminute\인수인계.md (approximate to the hour for TM01/TM03).
 POSTS = {
     "Dg5Jd0JTiCk": ("TM01", "2026-12-14 00:30"),
